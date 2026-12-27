@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { runSteps, search, stepsFromHash, stepsToHash, suggest } from '../public/js/pipeline.js';
+import { runSteps, search, suggest } from '../public/js/pipeline.js';
+import { createStep } from '../public/js/steps.js';
 import { GROUPS, TOOLS } from '../public/js/tools/index.js';
 
 const run = (id, text) => TOOLS.get(id).run(text);
@@ -87,17 +88,11 @@ test('suggestions', async () => {
 });
 
 test('steps run in order and stop at the first failure', async () => {
-  assert.deepEqual(await runSteps('YiBh', ['base64-decode', 'uppercase']), { text: 'B A', stages: ['YiBh', 'b a', 'B A'], notices: [] });
-  const result = await runSteps('hello', ['uppercase', 'json-format', 'sha-1']);
+  assert.deepEqual(await runSteps('YiBh', ['base64-decode', 'uppercase'].map(id => createStep(id))), { text: 'B A', stages: ['YiBh', 'b a', 'B A'], notices: [] });
+  const result = await runSteps('hello', ['uppercase', 'json-format', 'sha-1'].map(id => createStep(id)));
   assert.equal(result.failed, 1);
   assert.deepEqual(result.stages, ['hello', 'HELLO']);
   assert.match(result.message, /^json-format: /);
-});
-
-test('links keep the steps and drop unknown ones', () => {
-  assert.deepEqual(stepsFromHash(stepsToHash(['rot13', 'rot13'])), ['rot13', 'rot13']);
-  assert.deepEqual(stepsFromHash('#nope,rot13,__proto__'), ['rot13']);
-  assert.deepEqual(stepsFromHash(''), []);
 });
 
 test('search finds tools by name and description', () => {

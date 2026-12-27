@@ -1,6 +1,6 @@
 # Pipe
 
-81 small tools that encode, convert, check and clean text, and that you can join:
+87 small tools that encode, convert, check and clean text, and that you can join:
 
 ```
 text | base64-decode | json-format
@@ -12,8 +12,9 @@ Everything runs in the browser. No text is uploaded, and the page's Content Secu
 
 - **Chain tools.** Each one works on the result of the one before.
 - **Change the order.** Drag a step, or use the arrow keys, and the result follows at once.
+- **Set it up your way.** Find and replace, regex, split, join and filter have settings, and a regex that never ends is stopped.
 - **Know what happened.** Each step says what it removed or assumed, and errors say where the mistake is.
-- **Share the steps.** The link holds the names of the steps, never the text.
+- **Share the steps.** The link holds the steps and their settings, never the text in the boxes.
 - **Get suggestions.** Paste a JWT, Base64, JSON or a link with tracking, and the page offers the tool for it.
 - **See it flow.** The pipe between the boxes carries the characters of your text and shows them change at each step.
 - **Safer prompts.** Hide keys, passwords and phone numbers before you paste text into a chatbot, and pull the JSON or code out of its reply.
@@ -46,7 +47,10 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | Path | What it does |
 | --- | --- |
 | `public/js/tools/` | The tools, one file per group |
-| `public/js/pipeline.js` | Runs steps, reads links, suggests and searches |
+| `public/js/pipeline.js` | Runs steps, suggests and searches |
+| `public/js/steps.js` | What a step is, and how links store it |
+| `public/js/settings.js` | Draws the fields of steps with settings |
+| `public/js/regex-worker.js` | Runs a regex apart from the page, so it can be stopped |
 | `public/js/app.js` | Connects the page to the pipeline |
 | `public/js/pipe.js` | Draws the live pipe between the boxes |
 | `public/js/logo.js` | The logo, one pipe that carries your text |

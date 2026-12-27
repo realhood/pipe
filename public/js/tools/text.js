@@ -25,6 +25,9 @@ export const quote = text => `“${text.length > 40 ? `${text.slice(0, 40)}…` 
 
 export const count = (number, one, many = one.endsWith('s') ? `${one}es` : `${one}s`) => `${number} ${number === 1 ? one : many}`;
 
+// In a one-line field, \n and \t are the only way to write a line break and a tab.
+export const readEscapes = text => text.replace(/\\([nt\\])/g, (_, letter) => ({ n: '\n', t: '\t', '\\': '\\' })[letter]);
+
 export const toBytes = text => new TextEncoder().encode(text);
 
 export function fromBytes(bytes) {

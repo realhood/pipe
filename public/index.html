@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The browser may load only this site's own files, and scripts may not contact any server at all. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Pipe: 81 text tools you can join, aleyas.in</title>
+<title>Pipe: 87 text tools you can join, aleyas.in</title>
 <meta name="description" content="Encode, decode, convert and clean text in your browser. Join tools with pipes, share the steps as a link, and work with Persian text and dates.">
 <meta name="theme-color" content="#0b0d12">
 <link rel="canonical" href="https://pipe.aleyas.in/">
@@ -29,15 +29,19 @@
     <h1>
       <span class="only-spoken">Pipe</span>
       <svg id="logo" viewBox="-7 -1 390 158" aria-hidden="true">
-        <path class="wall round" d="M128 100V56"/>
+        <path class="wall" d="M128 100V58"/>
         <g class="line"></g>
-        <path class="opening" d="M120.25 93V56a7.75 7.75 0 0 1 15.5 0V93Z"/>
+        <path class="opening" d="M120.25 93V58h15.5V93Z"/>
         <g class="branch"></g>
-        <circle cx="128" cy="26" r="10"/>
+        <!-- The tap: a neck, a collar and a handle, whose center is the dot of the i. -->
+        <path class="tap" d="M123.5 54V34M132.5 54V34"/>
+        <rect class="tap" x="114" y="53" width="28" height="9" rx="3"/>
+        <rect class="tap" x="109" y="24" width="38" height="12" rx="6"/>
+        <circle cx="128" cy="30" r="3.5"/>
         <path class="flange" d="M12 124h24M354 154h24"/>
       </svg>
     </h1>
-    <p>81 text tools you can join. Put text in one end, pick your steps, and share them as a link. Your text never leaves this page.</p>
+    <p>87 text tools you can join. Put text in one end, pick your steps, and share them as a link. Your text never leaves this page.</p>
   </section>
 
   <section class="command" aria-label="Steps">
@@ -48,6 +52,7 @@
     <input id="search" type="text" aria-label="Find a tool. Enter adds the first match" aria-describedby="about" placeholder="type a tool, press Enter" autocomplete="off" autocapitalize="none" spellcheck="false">
     <button id="link" type="button">Copy link</button>
     <button id="clear" type="button">Clear</button>
+    <ul id="settings"></ul>
   </section>
 
   <section class="pane from">
@@ -74,7 +79,7 @@
 
   <section class="privacy" id="privacy">
     <h2>What happens to your text</h2>
-    <p>Nothing is uploaded. The tools are plain JavaScript that runs in your browser. There is no account and no cookie. Your browser remembers only your light or dark choice and the names of the tools you used last, and a copied link holds the names of the steps, never your text.</p>
+    <p>Nothing is uploaded. The tools are plain JavaScript that runs in your browser. There is no account and no cookie. Your browser remembers only your light or dark choice and the names of the tools you used last, and a copied link holds the steps and what you typed in their settings, never the text in the boxes.</p>
     <p>You can check it: load the page, turn off your internet, and it keeps working. The page also tells your browser to refuse any connection its scripts try to make. <a href="https://github.com/realhood/pipe">The source code is on GitHub</a>.</p>
   </section>
 </main>

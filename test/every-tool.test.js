@@ -1,14 +1,42 @@
 // One test per tool: `works` lists input and output, `fails` input and the error the visitor reads,
-// and `tells` input and the notice under the boxes. A tool without an entry here fails the last test.
+// and `tells` input and the notice under the boxes. A third item holds the settings. A tool without an entry here fails the last test.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runSteps, search } from '../public/js/pipeline.js';
+import { createStep } from '../public/js/steps.js';
 import { TOOLS } from '../public/js/tools/index.js';
 
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3NjY4MzY4MDB9.x';
 const SRT = '1\n00:00:01,000 --> 00:00:02,000\nHello\n';
 
 const CASES = {
+  'find-replace': {
+    works: [['a.b A.B', 'x x', { find: 'a.b', replacement: 'x' }], ['a.b A.B acb', '$& A.B acb', { find: 'a.b', replacement: '$&', matchCase: true }], ['a\nb', 'a, b', { find: '\\n', replacement: ', ', escapes: true }], ['C:\\new', 'D:\\new', { find: 'C:\\n', replacement: 'D:\\n' }], ['سلام', 'درود', { find: 'سلام', replacement: 'درود' }]],
+    tells: [['a', /Type what to find/], ['aaa', /^3 replaced/, { find: 'a', replacement: 'b' }], ['a', /“z” is not in the text/, { find: 'z' }], ['a', /Nothing is left.*1 replaced/, { find: 'a' }]],
+  },
+  'split-text': {
+    works: [['a, b,c', 'a\nb\nc'], ['a\tb', 'a\nb', { by: '\\t' }], ['a, b', 'a\n b', { trim: false }], ['a||b', 'a\nb', { by: '||' }]],
+    tells: [['a,b', /^2 pieces/], ['a', /nothing to split/], ['a', /Type what to split at/, { by: '' }]],
+  },
+  'join-lines': {
+    works: [['a\n\nb\n', 'a, b'], ['a\n\nb', 'a--b', { by: '-', skipEmpty: false }], ['a\nb', 'a\tb', { by: '\\t' }], ['a\nb', 'ab', { by: '' }]],
+    tells: [['a\n\nb', /^2 lines joined\. 1 empty line left out/]],
+  },
+  'filter-lines': {
+    works: [['an apple\npear\nAPPLE\n', 'an apple\nAPPLE\n', { find: 'apple' }], ['apple\npear', 'pear', { find: 'apple', action: 'remove' }], ['apple\nAPPLE', 'APPLE', { find: 'APPLE', matchCase: true }]],
+    tells: [['a\nb', /^1 of 2 lines kept/, { find: 'a' }], ['a', /Type the text/], ['a', /Nothing is left.*0 of 1 line kept/, { find: 'z' }]],
+  },
+  'regex-replace': {
+    works: [['2026-12-27', '27/12/2026', { pattern: '(\\d+)-(\\d+)-(\\d+)', replacement: '$3/$2/$1' }], ['a\nb', '> a\n> b', { pattern: '^', replacement: '> ' }], ['A a', 'x x', { pattern: 'a', replacement: 'x', ignoreCase: true }], ['a b', 'a\nb', { pattern: ' ', replacement: '\\n' }], ['a-b', 'a_b', { pattern: '\\-', replacement: '_' }], ['👩', 'x', { pattern: '.', replacement: 'x' }]],
+    fails: [['a', /pattern has a mistake: /, { pattern: '(' }]],
+    tells: [['a', /Type a pattern/], ['a1b2', /^2 matches replaced/, { pattern: '\\d', replacement: '#' }], ['a', /Nothing in the text matches/, { pattern: 'z' }]],
+  },
+  'regex-extract': {
+    works: [['a1 b22', '1\n22', { pattern: '\\d+' }], ['k=v; x=y', 'k\tv\nx\ty', { pattern: '(\\w)=(\\w)' }]],
+    fails: [['a', /Nothing in the text matches/, { pattern: 'z' }], ['a', /pattern has a mistake: /, { pattern: '[' }]],
+    tells: [['1 1', /^2 matches found, repeats included/, { pattern: '1' }]],
+  },
+
   'hide-secrets': {
     works: [['mail a@b.com', 'mail [EMAIL_1]'], ['ip fe80::1ff:fe23:4567:890a at 10:30:45', 'ip [IP_1] at 10:30:45'], ['std::vector', 'std::vector']],
     tells: [['a@b.com c@d.com', /^Hidden: 2 × email\. .*read the result/], ['hello', /^Nothing was recognised/]],
@@ -139,14 +167,14 @@ const matches = (actual, expected) => expected instanceof RegExp ? assert.match(
 
 for (const [id, { works = [], fails = [], tells = [] }] of Object.entries(CASES)) {
   test(id, { skip: CASES[id].browser && 'needs a browser' }, async () => {
-    for (const [input, output] of works) matches((await runSteps(input, [id])).text, output);
-    for (const [input, message] of fails) {
-      const result = await runSteps(input, [id]);
+    for (const [input, output, values] of works) matches((await runSteps(input, [createStep(id, values)])).text, output);
+    for (const [input, message, values] of fails) {
+      const result = await runSteps(input, [createStep(id, values)]);
       assert.equal(result.failed, 0, `${id} should refuse ${JSON.stringify(input)}`);
       matches(result.message, message);
     }
-    for (const [input, notice] of tells) {
-      const { step, ...told } = (await runSteps(input, [id])).notices[0];
+    for (const [input, notice, values] of tells) {
+      const { step, ...told } = (await runSteps(input, [createStep(id, values)])).notices[0];
       matches(notice instanceof RegExp ? told.text : told, notice);
     }
   });
@@ -165,7 +193,7 @@ test('no tool crashes, hangs or floods the page with an error', async () => {
   for (const tool of TOOLS.values()) for (const input of awkward) {
     if (tool.id === 'html-unescape') continue;
     const start = performance.now();
-    const result = await runSteps(input, [tool.id]);
+    const result = await runSteps(input, [createStep(tool.id)]);
     const name = `${tool.id} with ${JSON.stringify(input.slice(0, 12))}`;
     assert.ok(performance.now() - start < 2000, `${name} is slow`);
     assert.ok(result.text !== undefined ? typeof result.text === 'string' : result.message.length < 300, name);

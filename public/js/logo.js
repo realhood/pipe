@@ -20,7 +20,7 @@ const CURVES = [
 // Where a new layer begins, so that it passes over the ones before it.
 const LAYERS = [0, 3, 10, 14];
 const BRANCH = 7; // curves before the pipe that branches off for the i
-const BRANCH_BOTTOM = 87, BRANCH_TOP = 57; // where characters show inside the i
+const BRANCH_BOTTOM = 87, BRANCH_TOP = 68; // where characters show inside the i, below its tap
 
 function draw(tag, attributes, parent) {
   const element = document.createElementNS(SVG, tag);

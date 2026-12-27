@@ -1,0 +1,3 @@
+# The same rules as in index.html. Workers only follow the ones that arrive as a header.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

@@ -2,8 +2,11 @@ import { createLogo } from './logo.js';
 import { createPipe } from './pipe.js';
 import { makeReorderable } from './reorder.js';
 import { recentTools, rememberTool } from './recent.js';
-import { runSteps, search, stepsFromHash, stepsToHash, suggest } from './pipeline.js';
+import { runSteps, search, suggest } from './pipeline.js';
+import { drawSettings } from './settings.js';
+import { createStep, stepsFromHash, stepsToHash } from './steps.js';
 import { GROUPS, TOOLS } from './tools/index.js';
+import { count } from './tools/text.js';
 
 const $ = id => document.getElementById(id);
 const input = $('input');
@@ -29,17 +32,35 @@ function makeButton(text, onClick, className) {
 
 // Steps
 
+// Browsers refuse too many address changes in a row, so it waits until the typing stops.
+let addressTimer;
+
+function updateAddress() {
+  clearTimeout(addressTimer);
+  addressTimer = setTimeout(() => {
+    history.replaceState(null, '', steps.length ? stepsToHash(steps) : location.pathname);
+  }, 250);
+}
+
 function setSteps(next) {
   steps = next;
-  history.replaceState(null, '', steps.length ? stepsToHash(steps) : location.pathname);
+  updateAddress();
   drawSteps();
+  update();
+}
+
+function changeSetting(step, name, value) {
+  step.values[name] = value;
+  updateAddress();
   update();
 }
 
 function addStep(id) {
   rememberTool(id);
   drawRecent();
-  setSteps([...steps, id]);
+  setSteps([...steps, createStep(id)]);
+  // The first field is what the visitor needs next.
+  if (TOOLS.get(id).settings) $('settings').lastElementChild.querySelector('input[type="text"]').focus({ preventScroll: true });
 }
 
 function drawRecent() {
@@ -51,7 +72,7 @@ function drawRecent() {
 }
 
 function drawSteps() {
-  $('steps').replaceChildren(...steps.map(id => {
+  $('steps').replaceChildren(...steps.map(({ id }) => {
     const item = make('li', '');
     // The place in the list can change by dragging, so it is looked up when it is needed.
     const place = () => [...$('steps').children].indexOf(item);
@@ -66,14 +87,16 @@ function drawSteps() {
     item.append(handle, remove);
     return item;
   }));
+  drawSettings($('settings'), steps, changeSetting);
   $('link').disabled = $('clear').disabled = !steps.length;
 }
 
 function moveStep(from, to) {
-  const [id] = steps.splice(from, 1);
-  steps.splice(to, 0, id);
-  history.replaceState(null, '', stepsToHash(steps));
-  $('order').textContent = `${id} is now step ${to + 1} of ${steps.length}`;
+  const [step] = steps.splice(from, 1);
+  steps.splice(to, 0, step);
+  updateAddress();
+  drawSettings($('settings'), steps, changeSetting);
+  $('order').textContent = `${step.id} is now step ${to + 1} of ${steps.length}`;
   update();
 }
 
@@ -81,16 +104,19 @@ function moveStep(from, to) {
 function drawNotices(notices) {
   $('notices').replaceChildren(...notices.map(({ step, text, label, swap }) => {
     const item = make('li', '');
-    item.append(make('b', steps[step]), ` ${text} `);
-    if (swap) item.append(makeButton(label, () => setSteps(steps.with(step, swap))));
+    item.append(make('b', steps[step].id), ` ${text} `);
+    if (swap) item.append(makeButton(label, () => setSteps(steps.with(step, createStep(swap)))));
     return item;
   }));
 }
 
 // Result
 
-const countText = text =>
-  `${[...text].length} chars, ${text.split(/\s+/).filter(Boolean).length} words, ${text.split('\n').length} lines`;
+const countText = text => [
+  count([...text].length, 'char'),
+  count(text.split(/\s+/).filter(Boolean).length, 'word'),
+  count(text.split('\n').length, 'line'),
+].join(', ');
 
 let latestUpdate = 0;
 
@@ -104,7 +130,7 @@ async function update() {
   [...$('steps').children].forEach((item, i) => item.classList.toggle('failed', i === result.failed));
   logo.show(input.value, result.text ?? '');
   drawNotices(result.notices);
-  pipe.show({ stages: result.stages, steps, failed: result.failed });
+  pipe.show({ stages: result.stages, steps: steps.map(step => step.id), failed: result.failed });
   output.value = result.text ?? '';
   $('error').textContent = result.message ?? '';
   $('count').textContent = output.value && countText(output.value);
@@ -197,7 +223,7 @@ input.addEventListener('input', update);
 searchBox.addEventListener('input', drawList);
 searchBox.addEventListener('keydown', onSearchKey);
 $('clear').addEventListener('click', () => setSteps([]));
-$('link').addEventListener('click', () => copy(new URL(stepsToHash(steps), location.href).href, 'Link copied. It holds the steps, not your text.'));
+$('link').addEventListener('click', () => copy(new URL(stepsToHash(steps), location.href).href, 'Link copied. It holds the steps and their settings, not your text.'));
 $('copy').addEventListener('click', () => copy(output.value, 'Result copied.'));
 $('reuse').addEventListener('click', () => {
   input.value = output.value;

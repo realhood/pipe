@@ -61,7 +61,7 @@ main { display: grid; grid-template: "intro intro intro" "command command comman
 #logo .wall { stroke: var(--ink); stroke-width: 20; }
 #logo .bore { stroke: var(--paper); stroke-width: 15.5; }
 #logo .opening { fill: var(--paper); }
-#logo .round { stroke-linecap: round; }
+#logo .tap { fill: var(--paper); stroke: var(--ink); stroke-width: 2.25; }
 #logo circle { fill: var(--blue); }
 #logo .flange { stroke: var(--ink); stroke-width: 6; }
 #logo text { fill: var(--blue); font: 700 11px var(--mono); text-anchor: middle; dominant-baseline: central; }
@@ -107,6 +107,18 @@ main { display: grid; grid-template: "intro intro intro" "command command comman
 #steps .dragging button { background: var(--fill-hover); box-shadow: 0 10px 24px rgb(0 0 0 / .35); }
 :root:has(.dragging) { cursor: grabbing; }
 #search { flex: 1 1 24ch; min-height: 32px; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; caret-color: var(--blue); caret-shape: block; }
+
+/* Settings of the steps, one row each */
+#settings { flex: 1 1 100%; display: grid; gap: 8px; margin: 4px 6px 4px 0; }
+#settings:empty { display: none; }
+#settings li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 10px; border-top: 1px solid var(--hairline); font: 400 13px/1.4 var(--sans); }
+#settings b { min-width: 13ch; color: var(--blue); font: 500 13px var(--mono); }
+#settings label { display: flex; align-items: center; gap: 8px; color: var(--body); }
+#settings .text { flex: 0 1 260px; white-space: nowrap; }
+#settings :is(input[type="text"], select) { min-width: 0; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: 400 14px var(--mono); }
+#settings input[type="text"] { flex: 1 1 120px; width: 100%; }
+#settings input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--fill); }
+#settings :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
 /* Text and result */
 .pane { display: grid; grid-template-rows: auto 1fr; }
@@ -180,6 +192,8 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
   #list { columns: 2; column-gap: 8px; }
   #list li button { min-height: 40px; overflow-wrap: anywhere; }
   .privacy { grid-template-columns: 1fr; scroll-margin-top: 240px; }
+  #settings .text { flex: 1 1 100%; }
+  #settings :is(input[type="text"], select) { min-height: 40px; font-size: 16px; }
   /* The result stays in view while you scroll through the tools. */
   .to { position: sticky; top: 0; z-index: 1; margin-inline: -8px; padding: 0 8px 10px; border-bottom: 1px solid var(--line); background: var(--paper); }
 }

@@ -1,13 +1,10 @@
+import { createStep } from './steps.js';
 import { TOOLS } from './tools/index.js';
 
-// The steps live in the address after the #, which browsers never send to a server.
-export const stepsFromHash = hash => hash.slice(1).split(',').filter(id => TOOLS.has(id));
-export const stepsToHash = steps => '#' + steps.join(',');
-
 // What the visitor should know about one step that worked: { text, label?, swap? } or nothing.
-function noticeFor(tool, before, after) {
-  if (before && !after) return { text: 'Nothing is left after this step.' };
-  const told = tool.tell?.(before, after);
+function noticeFor(tool, before, after, reported) {
+  if (before && !after) return { text: reported ? `Nothing is left after this step. ${reported}` : 'Nothing is left after this step.' };
+  const told = reported ?? tool.tell?.(before, after);
   if (told) return typeof told === 'string' ? { text: told } : told;
   if (before && before === after) return { text: 'This step had nothing to change.' };
 }
@@ -17,11 +14,12 @@ function noticeFor(tool, before, after) {
 export async function runSteps(text, steps) {
   const stages = [text];
   const notices = [];
-  for (const [i, id] of steps.entries()) {
+  for (const [i, { id, values }] of steps.entries()) {
     const tool = TOOLS.get(id);
     try {
-      text = await tool.run(text);
-      const notice = noticeFor(tool, stages.at(-1), text);
+      const result = await tool.run(text, values);
+      text = result.text ?? result;
+      const notice = noticeFor(tool, stages.at(-1), text, result.tell);
       if (notice) notices.push({ step: i, ...notice });
       stages.push(text);
     } catch (error) {
@@ -34,7 +32,7 @@ export async function runSteps(text, steps) {
 // Suggests only tools that work on this text and change it.
 export async function suggest(text) {
   const candidates = [...TOOLS.values()].filter(tool => tool.looks?.test(text));
-  const results = await Promise.all(candidates.map(tool => runSteps(text, [tool.id])));
+  const results = await Promise.all(candidates.map(tool => runSteps(text, [createStep(tool.id)])));
   return candidates.filter((_, i) => results[i].text !== undefined && results[i].text !== text);
 }
 
