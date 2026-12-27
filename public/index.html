@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The browser may load only this site's own files, and scripts may not contact any server at all. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Text tools, aleyas.in</title>
 <meta name="description" content="Encode, decode, convert and clean text in your browser. Join tools with pipes, share the steps as a link, and work with Persian text and dates.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f4b942">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fbfcfe">
 <link rel="canonical" href="https://tools.aleyas.in/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -16,20 +16,27 @@
 </head>
 <body>
 <header>
-  <h1><a href="https://aleyas.in/">aleyas.in</a>/tools</h1>
-  <p>Your text never leaves this page. <a href="#privacy">How to check that</a></p>
+  <a class="home" href="https://aleyas.in/">aleyas.in</a>
+  <a href="#privacy">Privacy</a>
+  <a class="primary" href="https://github.com/realhood/text-tools">Source code <span aria-hidden="true">→</span></a>
 </header>
 
 <main>
   <noscript><p>The tools run in your browser, so this page needs JavaScript.</p></noscript>
 
+  <section class="intro">
+    <h1>Text tools.</h1>
+    <p>Encode, decode, convert and clean text. Join tools together, and share the steps as a link. Your text never leaves this page.</p>
+  </section>
+
   <section class="command" aria-label="Steps">
+    <span class="prompt" aria-hidden="true">›</span>
     <span>text</span>
     <ol id="steps"></ol>
-    <span aria-hidden="true">|</span>
+    <span class="pipe" aria-hidden="true">|</span>
     <input id="search" type="text" aria-label="Find a tool. Enter adds the first match" aria-describedby="about" placeholder="type a tool, press Enter" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <button id="link" type="button">copy link</button>
-    <button id="clear" type="button">clear</button>
+    <button id="link" type="button">Copy link</button>
+    <button id="clear" type="button">Clear</button>
   </section>
 
   <section class="pane from">
@@ -37,8 +44,10 @@
     <textarea id="input" dir="auto" spellcheck="false" autocomplete="off" placeholder="Paste something here"></textarea>
   </section>
 
+  <div class="wire" aria-hidden="true"></div>
+
   <section class="pane to">
-    <div class="bar"><label for="output">Result</label> <span id="count"></span> <button id="copy" type="button">copy</button> <button id="reuse" type="button">use as text</button></div>
+    <div class="bar"><label for="output">Result</label> <span id="count"></span> <button id="copy" class="primary" type="button">Copy</button> <button id="reuse" type="button">Use as text</button></div>
     <textarea id="output" dir="auto" readonly spellcheck="false"></textarea>
     <p id="error" role="alert"></p>
   </section>
