@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-87 small tools that encode, convert, check and clean text, and that you can join:
+96 small tools that encode, convert, check and clean text, and that you can join:
 
 ```
 text | base64-decode | json-format
@@ -26,6 +26,7 @@ Everything runs in the browser. No text is uploaded, and the page's Content Secu
 - **Get suggestions.** Paste a JWT, Base64, JSON or a link with tracking, and the page offers the tool for it.
 - **See it flow.** The pipe between the boxes carries the characters of your text and shows them change at each step.
 - **Safer prompts.** Hide keys, passwords and phone numbers before you paste text into a chatbot, and pull the JSON or code out of its reply.
+- **YAML, TOML and XML.** Convert to and from JSON, tidy them, and see where a mistake is.
 - **Code.** Turn sample JSON into TypeScript or JSON Schema, a curl command into `fetch`, and a cron time into words.
 - **Persian text.** Fix text typed with the wrong keyboard, convert dates between the Gregorian and Persian calendars, and write numbers in words.
 
@@ -56,6 +57,7 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | Path | What it does |
 | --- | --- |
 | `public/js/tools/` | The tools, one file per group |
+| `public/js/vendor/` | The [yaml](https://github.com/eemeli/yaml) and [smol-toml](https://github.com/squirrelchat/smol-toml) libraries, packed and loaded only when needed |
 | `public/js/pipeline.js` | Runs steps, suggests and searches |
 | `public/js/steps.js` | What a step is, and how links store it |
 | `public/js/diff.js` | Finds the differences between two texts |

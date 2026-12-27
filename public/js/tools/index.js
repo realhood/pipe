@@ -24,6 +24,9 @@ import persian from './persian.js';
 import prompts from './prompts.js';
 import regex from './regex.js';
 import tables from './tables.js';
+import toml from './toml.js';
+import xml from './xml.js';
+import yaml from './yaml.js';
 
 // Ordered so that the columns on the page come out about equally long.
 export const GROUPS = {
@@ -34,6 +37,7 @@ export const GROUPS = {
   'Letter case': caseTools,
   'Dates': dates,
   'Lines': lines,
+  'YAML, TOML, XML': [...yaml, ...toml, ...xml],
   'Tables': tables,
   'Hash': hashing,
   'Links, emails': links,

@@ -139,6 +139,45 @@ const CASES = {
   'lines-to-json': { works: [['1\n2', '[\n  1,\n  2\n]']], fails: [['{"a":1}\n{a:2}', /Line 2, column 2/], ['[1,\n2]', /Use json-format/]] },
   'json-to-csv': { works: [['[{"a":1,"b":"x,y"}]', 'a,b\n1,"x,y"'], ['{"a":1}', 'a\n1']], fails: [['[1]', /list of objects/]] },
 
+  'yaml-to-json': {
+    works: [
+      ['version: 1.10\nid: 12345678901234567890\nok: true\nday: 2026-12-27', '{\n  "version": 1.10,\n  "id": 12345678901234567890,\n  "ok": true,\n  "day": "2026-12-27"\n}'],
+      ['base: &b {x: 1}\nuse:\n  <<: *b\n  y: |-\n    a\n    b', '{\n  "base": {\n    "x": 1\n  },\n  "use": {\n    "x": 1,\n    "y": "a\\nb"\n  }\n}'],
+      ['1.10: a', '{\n  "1.10": "a"\n}'],
+    ],
+    fails: [['a:\n\t- b', /Line 2, column 1: YAML does not allow tabs/], ['a: 1\na: 2', /Line 2.*appears twice/], ['a: b: c', /two “name: value” pairs/], ['a: "x', /never closed/], ['a: 1\nbad', /Line 2.*not “name: value”/], ['', /no YAML here/], ['a: &a [x,x]\n<<: 5', /<< merges/]],
+    tells: [['a: no', /“no” was read as text/], ['zip: 0123', /0123 was read as the number 123/], ['a: .inf', /became null/], ['a: 1\n---\nb: 2', /^2 documents/], ['a: !Ref B', /tag !Ref was left out/], ['hello', /one single value/]],
+  },
+  'json-to-yaml': {
+    works: [['{"a":1.10,"b":"no","c":"0123","d":[1,{"e":null}],"f":"x\\ny"}', 'a: 1.10\nb: "no"\nc: "0123"\nd:\n  - 1\n  - e: null\nf: |-\n  x\n  y\n'], ['{"<<":"pipe-0-"}', '"<<": pipe-0-']],
+    fails: [['{a:1}', /double quotes/]],
+  },
+  'yaml-format': { works: [['# top\na:    1.10 # why\nb:   0xFF\n"<<": 1', '# top\na: 1.10 # why\nb: 0xFF\n"<<": 1'], ['a: 1\n---\nb:   2', 'a: 1\n---\nb: 2']], fails: [['a: [1', /Line 1/]] },
+  'toml-to-json': {
+    works: [['a = 1\nb = 1.0\n[c.d]\ne = [1, "x"]', '{\n  "a": 1,\n  "b": 1.0,\n  "c": {\n    "d": {\n      "e": [\n        1,\n        "x"\n      ]\n    }\n  }\n}']],
+    fails: [['a = ', /Line 1, column \d+: /], ['a = 1\na = 2', /Line 2, column 1: /]],
+    tells: [['a = 1979-05-27', /Dates became text/], ['a = inf', /became null/]],
+  },
+  'json-to-toml': {
+    works: [['{"a":1,"b":1.0,"c":{"d":[true]}}', 'a = 1\nb = 1.0\n\n[c]\nd = [ true ]']],
+    fails: [['[1]', /must start with \{/], ['{"a":[null]}', /list “a” has one/], ['{"a":99999999999999999999}', /too long/]],
+    tells: [['{"a":{"b":null},"c":1}', /so a\.b was left out/]],
+  },
+  'xml-format': {
+    works: [['<?xml version="1.0"?><a x="1"><!-- c --><b>t &amp; u</b><c></c></a>', '<?xml version="1.0"?>\n<a x="1">\n  <!-- c -->\n  <b>t &amp; u</b>\n  <c/>\n</a>'], ['<p>Hello <b>big</b> world</p>', '<p>Hello <b>big</b> world</p>'], ['<a xml:space="preserve"> <b/> </a>', '<a xml:space="preserve"> <b/> </a>']],
+    fails: [['<a>\n<b></a>', /Line 2, column 4: <\/a> does not match <b> from line 2/], ['<p><br></p>', /looks like HTML/], ['<a>x & y</a>', /Write a plain & as &amp;/], ['<a>&nbsp;</a>', /does not know &nbsp;/], ['<a x=1/>', /Put quotes around the value of x/], ['<a x="1" x="2"/>', /appears twice/], ['<a/><b/>', /only one outermost tag/], [' <?xml version="1.0"?><a/>', /very first thing/], ['<a>', /<a> from line 1 is never closed/], ['hi', /not with text/], ['', /no XML here/]],
+  },
+  'xml-minify': { works: [['<a>\n  <b> x </b>\n  <!-- c -->\n</a>\n', '<a><b> x </b><!-- c --></a>']] },
+  'xml-to-json': {
+    works: [['<a id="1"><b>x</b><b>y &lt;&#1587;</b><c/><d k="v">t</d></a>', '{\n  "a": {\n    "@id": "1",\n    "b": [\n      "x",\n      "y <س"\n    ],\n    "c": "",\n    "d": {\n      "@k": "v",\n      "#text": "t"\n    }\n  }\n}'], ['<a><![CDATA[<x> & y]]></a>', '{\n  "a": "<x> & y"\n}']],
+    fails: [['<!DOCTYPE a [<!ENTITY e "v">]><a>&e;</a>', /&e; is defined in the document type/]],
+    tells: [['<a>1</a>', /All values are text/], ['<a>x<b/>y</a>', /place is lost/]],
+  },
+  'json-to-xml': {
+    works: [['{"a":{"@id":1,"b":["x",null],"#text":"t"}}', '<?xml version="1.0" encoding="UTF-8"?>\n<a id="1">t<b>x</b><b/></a>'], ['{"a":{"b":["<&",true]}}', '<?xml version="1.0" encoding="UTF-8"?>\n<a>\n  <b>&lt;&amp;</b>\n  <b>true</b>\n</a>']],
+    tells: [['[1,2]', /inside <root>/], ['{"a":{"2 b":1}}', /“2 b”, so it became _2_b/], ['{"a":{"b":[]}}', /Empty lists/]],
+  },
+
   'show-hidden': { works: [['a\u200bb', 'a[U+200B]b']] },
   'remove-hidden': { works: [['a\u200bb می\u200cروم', 'ab می\u200cروم']] },
   'straight-quotes': { works: [['“it’s”', '"it\'s"']] },

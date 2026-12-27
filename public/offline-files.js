@@ -1,6 +1,6 @@
 // Made by `npm run offline-files`. Do not edit.
 self.OFFLINE = {
-  "version": "d709fad8d86f",
+  "version": "97ecac7b3231",
   "files": [
     "icon.svg",
     "icons/192.png",
@@ -55,6 +55,12 @@ self.OFFLINE = {
     "js/tools/subtitles.js",
     "js/tools/tables.js",
     "js/tools/text.js",
+    "js/tools/toml.js",
+    "js/tools/xml-reader.js",
+    "js/tools/xml.js",
+    "js/tools/yaml.js",
+    "js/vendor/toml.js",
+    "js/vendor/yaml.js",
     "manifest.webmanifest",
     "style.css"
   ]
