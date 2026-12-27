@@ -137,16 +137,19 @@ export function createPipe(button, { onPause }) {
     button.setAttribute('aria-label', `${button.title} animation`);
   }
 
-  button.addEventListener('click', () => {
+  function toggle() {
     paused = !paused;
     onPause(paused);
     labelButton();
     run();
-  });
+  }
+
+  button.addEventListener('click', toggle);
   new ResizeObserver(() => { rebuild(); run(); }).observe(button);
   labelButton();
 
   return {
+    toggle,
     // `stages` holds the text before the first step and after each step that worked.
     show(next) {
       flow = next;

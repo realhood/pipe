@@ -29,16 +29,32 @@
     <h1>
       <span class="only-spoken">Pipe</span>
       <svg id="logo" viewBox="-7 -1 390 158" aria-hidden="true">
-        <path class="wall" d="M128 100V58"/>
         <g class="line"></g>
-        <path class="opening" d="M120.25 93V58h15.5V93Z"/>
-        <g class="branch"></g>
-        <!-- The tap: a neck, a collar and a handle, whose center is the dot of the i. -->
-        <path class="tap" d="M123.5 54V34M132.5 54V34"/>
-        <rect class="tap" x="114" y="53" width="28" height="9" rx="3"/>
-        <rect class="tap" x="109" y="24" width="38" height="12" rx="6"/>
-        <circle cx="128" cy="30" r="3.5"/>
         <path class="flange" d="M12 124h24M354 154h24"/>
+        <!-- The i is a gate valve: flanges and body on the pipe, a bonnet, a brass nut, and a handwheel. -->
+        <defs>
+          <linearGradient id="steel-across"><stop offset="0" stop-color="#363c45"/><stop offset=".16" stop-color="#8a929d"/><stop offset=".34" stop-color="#f6f8fb"/><stop offset=".52" stop-color="#b4bbc5"/><stop offset=".78" stop-color="#5b626d"/><stop offset="1" stop-color="#262a31"/></linearGradient>
+          <linearGradient id="steel-down" x2="0" y2="1"><stop offset="0" stop-color="#59606b"/><stop offset=".18" stop-color="#f1f4f7"/><stop offset=".42" stop-color="#a9b0ba"/><stop offset=".76" stop-color="#4b525c"/><stop offset=".92" stop-color="#23272d"/><stop offset="1" stop-color="#5a616b"/></linearGradient>
+          <linearGradient id="brass"><stop offset="0" stop-color="#5b3c0c"/><stop offset=".2" stop-color="#c98f2c"/><stop offset=".38" stop-color="#fff2c0"/><stop offset=".55" stop-color="#dba63f"/><stop offset=".8" stop-color="#86591a"/><stop offset="1" stop-color="#46300b"/></linearGradient>
+          <linearGradient id="paint"><stop offset="0" stop-color="#062184"/><stop offset=".22" stop-color="#2d63ff"/><stop offset=".4" stop-color="#8fb1ff"/><stop offset=".6" stop-color="#1f55f7"/><stop offset="1" stop-color="#051a66"/></linearGradient>
+        </defs>
+        <g class="valve">
+          <title>Turn the flow on or off</title>
+          <path fill="url(#steel-down)" d="M97 87.500h15v3h-15zM97 109.500h15v3h-15zM144 87.500h15v3h-15zM144 109.500h15v3h-15z"/>
+          <path fill="url(#steel-down)" d="M108 91C114 91 114 87 118 82H138C142 87 142 91 148 91V109C141 109 139 116 128 116C117 116 115 109 108 109Z"/>
+          <g fill="url(#steel-down)" stroke="#1b1f25" stroke-width=".6"><rect x="99.500" y="84" width="4" height="32" rx="1"/><rect x="104.200" y="84" width="4.500" height="32" rx="1"/><rect x="147.300" y="84" width="4.500" height="32" rx="1"/><rect x="152.500" y="84" width="4" height="32" rx="1"/></g>
+          <path fill="url(#steel-across)" d="M118 76H138V84C134 86.500 122 86.500 118 84Z"/>
+          <g fill="url(#steel-across)" stroke="#1b1f25" stroke-width=".5"><rect x="115" y="67" width="4.500" height="3.500" rx=".6"/><rect x="136.500" y="67" width="4.500" height="3.500" rx=".6"/><rect x="112.500" y="70" width="31" height="3.600" rx="1"/><rect x="112.500" y="73.800" width="31" height="3.600" rx="1"/></g>
+          <path fill="url(#steel-across)" d="M119.500 70C119.500 63 122 61 122 56.500H134C134 61 136.500 63 136.500 70Z"/>
+          <path fill="url(#brass)" d="M119.500 51.500L121 50H135L136.500 51.500V56L135 57.500H121L119.500 56Z"/><path stroke="#4b330c" stroke-width=".6" opacity=".7" d="M124 50.300V57.200M132 50.300V57.200"/>
+          <rect fill="url(#steel-across)" x="125.500" y="28" width="5" height="22"/><path class="thread" d="M125.500 35l5 -1M125.500 37.200l5 -1M125.500 39.400l5 -1M125.500 41.600l5 -1M125.500 43.800l5 -1M125.500 46l5 -1M125.500 48.200l5 -1"/>
+          <ellipse class="rim-under" cx="128" cy="28.600" rx="23" ry="8.500"/>
+          <g class="spokes"></g>
+          <path fill="#0a2a9e" d="M122.500 25.500h11v3a5.500 2.600 0 0 1 -11 0z"/><ellipse fill="url(#paint)" cx="128" cy="25.500" rx="5.500" ry="2.600"/>
+          <path fill="url(#brass)" d="M125.300 21.800h5.400v3.200a2.700 1.200 0 0 1 -5.400 0z"/><ellipse fill="#f3cf79" cx="128" cy="21.800" rx="2.700" ry="1.200"/>
+          <ellipse class="rim" cx="128" cy="26.500" rx="23" ry="8.500"/>
+          <path class="shine" d="M108 21.500A23 8.500 0 0 1 132 16.900M112 31.200A23 8.500 0 0 0 124 33.700"/>
+        </g>
       </svg>
     </h1>
     <p>87 text tools you can join. Put text in one end, pick your steps, and share them as a link. Your text never leaves this page.</p>

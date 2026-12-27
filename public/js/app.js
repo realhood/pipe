@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 const input = $('input');
 const output = $('output');
 const searchBox = $('search');
-const logo = createLogo($('logo'));
+const logo = createLogo($('logo'), { onTurn: () => pipe.toggle() });
 const pipe = createPipe($('pipe'), { onPause: logo.setPaused });
 let steps = stepsFromHash(location.hash);
 

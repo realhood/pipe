@@ -57,14 +57,20 @@ main { display: grid; grid-template: "intro intro intro" "command command comman
 .intro { grid-area: intro; display: flex; flex-wrap: wrap; align-items: end; gap: 20px 48px; }
 /* The logo, drawn by logo.js. Its last pipe ends exactly on the command line below. */
 #logo { display: block; height: 128px; overflow: visible; }
-#logo path { fill: none; }
+#logo { user-select: none; -webkit-user-select: none; }
+#logo :is(.wall, .bore, .flange) { fill: none; }
 #logo .wall { stroke: var(--ink); stroke-width: 20; }
 #logo .bore { stroke: var(--paper); stroke-width: 15.5; }
-#logo .opening { fill: var(--paper); }
-#logo .tap { fill: var(--paper); stroke: var(--ink); stroke-width: 2.25; }
-#logo circle { fill: var(--blue); }
 #logo .flange { stroke: var(--ink); stroke-width: 6; }
 #logo text { fill: var(--blue); font: 700 11px var(--mono); text-anchor: middle; dominant-baseline: central; }
+#logo .valve { cursor: pointer; }
+#logo .thread { fill: none; stroke: #1b1f25; stroke-width: .7; opacity: .6; }
+#logo :is(.rim, .rim-under, .shine, .spokes line) { fill: none; stroke-linecap: round; }
+#logo .rim { stroke: url(#paint); stroke-width: 4.6; }
+#logo .rim-under { stroke: #04134d; stroke-width: 4.8; }
+#logo .shine { stroke: #fff; stroke-width: 1; opacity: .75; }
+#logo .spoke-under { stroke: #04134d; stroke-width: 3.6; }
+#logo .spoke { stroke: #3d70ff; stroke-width: 2.2; }
 #logo .covered { visibility: hidden; }
 .intro p { flex: 1 1 300px; align-self: center; max-width: 62ch; color: var(--body); }
 
