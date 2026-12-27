@@ -1,4 +1,5 @@
 import { formatCsv } from './csv.js';
+import { inspectJson, tellRepeated } from './json-problem.js';
 import { isObject, parseJson } from './json.js';
 
 function sortKeys(value) {
@@ -18,15 +19,17 @@ function linesToJson(text) {
     if (!line.trim()) return [];
     try {
       return [parseJson(line)];
-    } catch {
-      throw new Error(`Line ${i + 1} is not valid JSON.`);
+    } catch (error) {
+      if (!inspectJson(text).problem) throw new Error('This is one JSON spread over several lines, not one per line. Use json-format.');
+      throw new Error(error.message.replace(/^Line 1/, `Line ${i + 1}`));
     }
   });
   return JSON.stringify(items, null, 2);
 }
 
 function jsonToCsv(text) {
-  const rows = parseJson(text);
+  const data = parseJson(text);
+  const rows = isObject(data) && !Array.isArray(data) ? [data] : data; // one object is a table with one row
   if (!Array.isArray(rows) || rows.some(row => !isObject(row) || Array.isArray(row)))
     throw new Error('This needs a JSON list of objects, like [{"name": "Sara"}].');
   const header = [...new Set(rows.flatMap(Object.keys))];
@@ -35,10 +38,10 @@ function jsonToCsv(text) {
 }
 
 export default [
-  { id: 'json-format', about: 'Indent JSON so it is easy to read', run: text => JSON.stringify(parseJson(text), null, 2), looks: /^\s*[[{][^]*[\]}]\s*$/ },
-  { id: 'json-minify', about: 'Remove the spaces from JSON', run: text => JSON.stringify(parseJson(text)) },
-  { id: 'json-sort-keys', about: 'Sort the keys of JSON, so two files are easy to compare', run: text => JSON.stringify(sortKeys(parseJson(text)), null, 2) },
-  { id: 'json-to-lines', about: 'JSON list to JSON Lines, one item per line', run: jsonToLines },
+  { id: 'json-format', about: 'Indent JSON so it is easy to read', run: text => JSON.stringify(parseJson(text), null, 2), tell: tellRepeated, looks: /^\s*[[{][^]*[\]}]\s*$/ },
+  { id: 'json-minify', about: 'Remove the spaces from JSON', run: text => JSON.stringify(parseJson(text)), tell: tellRepeated },
+  { id: 'json-sort-keys', about: 'Sort the keys of JSON, so two files are easy to compare', run: text => JSON.stringify(sortKeys(parseJson(text)), null, 2), tell: tellRepeated },
+  { id: 'json-to-lines', about: 'JSON list to JSON Lines, one item per line', run: jsonToLines, tell: tellRepeated },
   { id: 'lines-to-json', about: 'JSON Lines to a JSON list', run: linesToJson },
-  { id: 'json-to-csv', about: 'JSON list of objects to a table', run: jsonToCsv },
+  { id: 'json-to-csv', about: 'JSON list of objects to a table', run: jsonToCsv, tell: tellRepeated },
 ];

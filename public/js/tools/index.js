@@ -1,7 +1,9 @@
-// Every tool is { id, about, run, looks?, note? }:
-//   run    takes text and returns text, or a promise of it. It throws an Error the visitor can read.
-//   looks  matches text the tool is probably meant for, so the page can suggest it.
-//   note   is a warning the page shows while the tool is one of the steps.
+// Every tool is { id, about, run, tell?, looks?, hidden? }:
+//   run     takes text and returns text, or a promise of it. It throws an Error the visitor can read.
+//   tell    takes the text before and after, and returns what the visitor should know about this step.
+//           It can also return { text, label, swap }, where the button `label` changes the step to `swap`.
+//   looks   matches text the tool is probably meant for, so the page can suggest it.
+//   hidden  keeps a tool out of the list and the search. Another tool offers it.
 // The id appears in shared links, so renaming one breaks old links.
 
 import caseTools from './case.js';

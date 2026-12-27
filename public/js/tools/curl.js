@@ -1,4 +1,5 @@
 import { toBase64 } from './base64.js';
+import { quote } from './text.js';
 
 const ESCAPES = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', e: '\x1b', f: '\f', v: '\v' };
 
@@ -84,6 +85,7 @@ const encodeForm = text => encodeURIComponent(text)
   .replaceAll('%20', '+');
 
 export function curlToFetch(command) {
+  if (/\^\s*\r?\n|\^"/.test(command)) throw new Error('This command is for the Windows command line. In the browser, choose Copy as cURL (bash) instead.');
   const [program, ...args] = shellWords(command.trim().replace(/^\$\s+/, ''));
   if (program !== 'curl') throw new Error('This needs a command that starts with curl.');
 
@@ -102,7 +104,7 @@ export function curlToFetch(command) {
     } else if (name === 'request') method = value;
     else if (name === 'header') {
       const [, key, sign, text] = value.match(/^([^:;]+)([:;])\s*([\s\S]*)$/) ?? [];
-      if (!key) throw new Error(`“${value}” is not a header I can read.`);
+      if (!key) throw new Error(`${quote(value)} is not a header. It needs a name and a value, like Accept: text/html.`);
       if (sign === ':' && !text) removed.add(key.toLowerCase());
       else {
         const old = headers.get(key.toLowerCase());

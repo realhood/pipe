@@ -39,7 +39,7 @@ a { color: inherit; text-underline-offset: 4px; }
 ::selection { background: rgb(2 71 254 / .35); }
 
 /* Buttons */
-button, .primary { min-height: 32px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 13px/1.2 var(--sans); cursor: pointer; transition: background .15s; }
+button, .primary { min-height: 32px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 13px/1.2 var(--sans); cursor: pointer; }
 button:hover { background: var(--hover); }
 .primary { background: var(--fill); box-shadow: none; color: #fff; }
 .primary:hover { background: var(--fill-hover); }
@@ -52,24 +52,33 @@ header a:hover { color: var(--blue); }
 header .home { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
 header a.primary { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 16px; color: #fff; }
 
-main { display: grid; grid-template: "intro intro intro" "command command command" "from pipe to" "note note note" "index index index" "privacy privacy privacy" / 1fr 148px 1fr; padding: 28px var(--gutter) 88px; }
+main { display: grid; grid-template: "intro intro intro" "command command command" "from pipe to" "note note note" "index index index" "privacy privacy privacy" / 1fr 148px 1fr; padding: 20px var(--gutter) 88px; }
 
-.intro { grid-area: intro; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 48px; }
-h1 { position: relative; font-size: clamp(48px, 5vw, 72px); }
-.intro p { flex: 1 1 300px; max-width: 62ch; color: var(--body); }
+.intro { grid-area: intro; display: flex; flex-wrap: wrap; align-items: end; gap: 20px 48px; }
+/* The logo, drawn by logo.js. Its last pipe ends exactly on the command line below. */
+#logo { display: block; height: 128px; overflow: visible; }
+#logo path { fill: none; }
+#logo .wall { stroke: var(--ink); stroke-width: 20; }
+#logo .bore { stroke: var(--paper); stroke-width: 15.5; }
+#logo .stem { stroke: var(--ink); stroke-width: 3; }
+#logo .flange { stroke: var(--ink); stroke-width: 6; }
+#logo .wheel :is(circle, path) { fill: none; stroke: var(--blue); stroke-width: 3.5; }
+#logo .wheel .hub { fill: var(--blue); }
+#logo text { fill: var(--blue); font: 700 11px var(--mono); text-anchor: middle; dominant-baseline: central; }
+#logo .covered { visibility: hidden; }
+.intro p { flex: 1 1 300px; align-self: center; max-width: 62ch; color: var(--body); }
 
-/* The selection box from design apps. It sits on the headline until you work in a field, then moves there. */
-h1::after, .pane::after {
+/* The selection box from design apps. It marks the text box you are working in. */
+.pane::after {
   content: "";
   margin: -5px;
   border: 1px solid var(--blue);
   opacity: 0;
   pointer-events: none;
 }
-h1::after { position: absolute; inset: -3px -6px -9px; }
 .pane::after { grid-area: 2 / 1; }
-body:not(:has(:is(textarea, #search):focus)) h1::after, .pane:has(textarea:focus)::after { opacity: 1; }
-h1::after, .pane::after {
+.pane:has(textarea:focus)::after { opacity: 1; }
+.pane::after {
   background:
     linear-gradient(var(--card) 0 0) 1px 1px / 5px 5px, linear-gradient(var(--blue) 0 0) 0 0 / 7px 7px,
     linear-gradient(var(--card) 0 0) calc(100% - 1px) 1px / 5px 5px, linear-gradient(var(--blue) 0 0) 100% 0 / 7px 7px,
@@ -79,16 +88,24 @@ h1::after, .pane::after {
 }
 
 /* Command line */
-.command { grid-area: command; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 52px; margin-block: 28px 14px; padding: 8px 10px 8px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: 0 18px 40px -24px rgb(16 17 20 / .25); font: 400 16px/1.5 var(--mono); }
+.command { grid-area: command; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 52px; margin-block: 0 14px; padding: 8px 10px 8px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: 0 18px 40px -24px rgb(16 17 20 / .25); font: 400 16px/1.5 var(--mono); }
 .command:has(#search:focus) { border-color: var(--blue); }
 .prompt { color: var(--blue); }
 .pipe { color: var(--quiet); }
 #steps { display: contents; }
 #steps li::before { content: "| "; color: var(--quiet); }
-#steps button { background: var(--fill); box-shadow: none; color: #fff; font: 400 14px/1.2 var(--mono); }
-#steps button::after { content: " ×"; }
-#steps button:hover { background: var(--fill-hover); text-decoration: line-through; }
-#steps .failed { background: var(--fill-error); }
+#steps li { display: flex; align-items: center; }
+#steps li::before { margin-right: 10px; }
+#steps button { min-height: 32px; background: var(--fill); box-shadow: none; color: #fff; font: 400 14px/1.2 var(--mono); }
+#steps .handle { padding: 0 6px 0 12px; border-radius: 5px 0 0 5px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+#steps .remove { padding: 0 10px 0 6px; border-radius: 0 5px 5px 0; }
+#steps button:hover { background: var(--fill-hover); }
+#steps .failed button { background: var(--fill-error); }
+#steps button:focus-visible { z-index: 1; }
+#steps .dragging { position: relative; z-index: 2; pointer-events: none; }
+#steps .dragging::before { visibility: hidden; }
+#steps .dragging button { background: var(--fill-hover); box-shadow: 0 10px 24px rgb(0 0 0 / .35); }
+:root:has(.dragging) { cursor: grabbing; }
 #search { flex: 1 1 24ch; min-height: 32px; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; caret-color: var(--blue); caret-shape: block; }
 
 /* Text and result */
@@ -122,8 +139,13 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
 
 /* All tools */
 .index { grid-area: index; padding-top: 16px; }
-#note { grid-area: note; color: var(--body); }
-#note:not(:empty) { margin-top: 14px; padding: 8px 14px; border-left: 3px solid var(--blue); background: var(--card); }
+/* Always as high as one line, so the list below rarely moves. */
+#notices { grid-area: note; display: grid; align-content: start; gap: 6px; min-height: 28px; margin-top: 14px; color: var(--body); }
+#notices li { padding-left: 12px; border-left: 3px solid var(--blue); overflow-wrap: anywhere; }
+#notices b { font: 500 13px var(--mono); color: var(--ink); }
+#notices button { min-height: 26px; margin-left: 4px; color: var(--blue); }
+.only-spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 /* One line of fixed height, so the list below never jumps under the pointer. */
 #recent { display: flex; align-items: center; gap: 6px; height: 30px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; color: var(--quiet); }
 #recent button { flex: none; min-height: 28px; padding: 0 9px; box-shadow: none; background: var(--hover); font: 400 13px/1.2 var(--mono); }
@@ -143,15 +165,16 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
 #status { position: fixed; bottom: 24px; left: 50%; z-index: 3; translate: -50% 0; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: 13px; }
 #status:not(:empty) { width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 @media (max-width: 760px) {
   header { position: static; gap: 14px; white-space: nowrap; }
   main { grid-template: "intro" "from" "command" "to" "note" "index" "privacy" / 1fr; padding-top: 24px; }
   #pipe { display: none; }
+  #logo { height: auto; width: min(100%, 330px); }
   .command { margin-block: 14px 4px; }
   textarea { height: 130px; font-size: 16px; } /* iPhones zoom in on fields with smaller text */
-  button { min-height: 40px; }
+  button, #steps button { min-height: 40px; }
   #recent { height: 44px; }
   #recent button { flex: none; min-height: 40px; }
   #list { columns: 2; column-gap: 8px; }

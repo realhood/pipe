@@ -1,4 +1,6 @@
+import { createLogo } from './logo.js';
 import { createPipe } from './pipe.js';
+import { makeReorderable } from './reorder.js';
 import { recentTools, rememberTool } from './recent.js';
 import { runSteps, search, stepsFromHash, stepsToHash, suggest } from './pipeline.js';
 import { GROUPS, TOOLS } from './tools/index.js';
@@ -7,7 +9,8 @@ const $ = id => document.getElementById(id);
 const input = $('input');
 const output = $('output');
 const searchBox = $('search');
-const pipe = createPipe($('pipe'));
+const logo = createLogo($('logo'));
+const pipe = createPipe($('pipe'), { onPause: logo.setPaused });
 let steps = stepsFromHash(location.hash);
 
 function make(tag, text, className = '') {
@@ -29,6 +32,7 @@ function makeButton(text, onClick, className) {
 function setSteps(next) {
   steps = next;
   history.replaceState(null, '', steps.length ? stepsToHash(steps) : location.pathname);
+  drawSteps();
   update();
 }
 
@@ -46,19 +50,41 @@ function drawRecent() {
   );
 }
 
-function drawSteps(failed) {
-  $('steps').replaceChildren(...steps.map((id, i) => {
-    const button = makeButton(id, () => {
-      setSteps(steps.toSpliced(i, 1));
-      searchBox.focus();
-    }, i === failed ? 'failed' : '');
-    button.setAttribute('aria-label', `Remove step ${i + 1}, ${id}`);
+function drawSteps() {
+  $('steps').replaceChildren(...steps.map(id => {
     const item = make('li', '');
-    item.append(button);
+    // The place in the list can change by dragging, so it is looked up when it is needed.
+    const place = () => [...$('steps').children].indexOf(item);
+    const handle = makeButton(id, () => {}, 'handle');
+    handle.title = 'Drag to change the order, or use the left and right arrow keys';
+    handle.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight');
+    const remove = makeButton('×', () => {
+      setSteps(steps.toSpliced(place(), 1));
+      searchBox.focus({ preventScroll: true });
+    }, 'remove');
+    remove.setAttribute('aria-label', `Remove ${id}`);
+    item.append(handle, remove);
     return item;
   }));
-  $('note').textContent = [...new Set(steps)].map(id => TOOLS.get(id).note).filter(Boolean).join(' ');
   $('link').disabled = $('clear').disabled = !steps.length;
+}
+
+function moveStep(from, to) {
+  const [id] = steps.splice(from, 1);
+  steps.splice(to, 0, id);
+  history.replaceState(null, '', stepsToHash(steps));
+  $('order').textContent = `${id} is now step ${to + 1} of ${steps.length}`;
+  update();
+}
+
+// What each step did, with a button where there is a choice.
+function drawNotices(notices) {
+  $('notices').replaceChildren(...notices.map(({ step, text, label, swap }) => {
+    const item = make('li', '');
+    item.append(make('b', steps[step]), ` ${text} `);
+    if (swap) item.append(makeButton(label, () => setSteps(steps.with(step, swap))));
+    return item;
+  }));
 }
 
 // Result
@@ -71,11 +97,13 @@ let latestUpdate = 0;
 async function update() {
   const thisUpdate = ++latestUpdate;
   // Without text there is nothing to run, so opening a shared link shows no error.
-  const result = input.value ? await runSteps(input.value, steps) : { text: '', stages: [''] };
+  const result = input.value ? await runSteps(input.value, steps) : { text: '', stages: [''], notices: [] };
   const ideas = result.text ? await suggest(result.text) : [];
   if (thisUpdate !== latestUpdate) return; // a newer edit is already being worked on
 
-  drawSteps(result.failed);
+  [...$('steps').children].forEach((item, i) => item.classList.toggle('failed', i === result.failed));
+  logo.show(input.value, result.text ?? '');
+  drawNotices(result.notices);
   pipe.show({ stages: result.stages, steps, failed: result.failed });
   output.value = result.text ?? '';
   $('error').textContent = result.message ?? '';
@@ -107,7 +135,7 @@ function drawList() {
   const next = typed ? found[0] : undefined;
   restingAbout = next ? `Enter adds ${describe(next)}`
     : typed ? 'No tool matches that. Try a shorter word.'
-    : `${TOOLS.size} tools. Pick several to run them one after another.`;
+    : `${found.length} tools. Pick several, then drag the steps to change their order.`;
   showAbout(restingAbout);
 
   $('list').replaceChildren(...Object.entries(GROUPS).flatMap(([group, tools]) => {
@@ -179,9 +207,12 @@ $('reuse').addEventListener('click', () => {
 addEventListener('hashchange', () => {
   if (location.hash === '#privacy') return;
   steps = stepsFromHash(location.hash);
+  drawSteps();
   update();
 });
 
+makeReorderable($('steps'), '.handle', moveStep);
+drawSteps();
 drawRecent();
 drawList();
 update();

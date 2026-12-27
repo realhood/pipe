@@ -1,3 +1,4 @@
+import { inspectJson } from './json-problem.js';
 import { isObject, parseJson } from './json.js';
 import { codeBlocks } from './markdown.js';
 
@@ -41,13 +42,28 @@ function scan(text) {
   return found;
 }
 
-export function extractJson(text) {
+function findJson(text) {
   const fenced = codeBlocks(text).flatMap(block => tryParse(block.text) ?? []).map(parsed => parsed.value);
   const found = fenced.length ? fenced : scan(text);
   // Source marks like [1] are valid JSON too, so they only count when nothing better is there.
   const hasObject = value => isObject(value) && (!Array.isArray(value) || value.some(hasObject));
   const objects = found.filter(hasObject);
   const values = objects.length ? objects : found;
-  if (!values.length) throw new Error('No complete JSON found in this text.');
+  return values;
+}
+
+export function extractJson(text) {
+  const values = findJson(text);
+  if (!values.length) {
+    const start = text.search(/[{[]/);
+    if (start < 0) throw new Error('There is no JSON in this text. It starts with { or [.');
+    const [, reason] = inspectJson(text.slice(start)).problem?.match(/^Line \d+, column \d+: (.*)$/s) ?? [];
+    throw new Error(`No complete JSON found.${reason ? ` The first bracket fails: ${reason}` : ''}`);
+  }
   return JSON.stringify(values.length === 1 ? values[0] : values, null, 2);
+}
+
+export function tellFound(text) {
+  const { length } = findJson(text);
+  return length > 1 ? `${length} separate pieces of JSON found. They are joined in one list.` : '';
 }

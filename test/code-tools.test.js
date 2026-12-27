@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import { search } from '../public/js/pipeline.js';
 import { TOOLS } from '../public/js/tools/index.js';
 
 const run = (id, text) => TOOLS.get(id).run(text);
@@ -103,5 +104,5 @@ test('subtitles-to-text', () => {
 test('the page and README name the right number of tools', () => {
   for (const file of ['../public/index.html', '../README.md'])
     for (const [, count] of readFileSync(new URL(file, import.meta.url), 'utf8').matchAll(/(\d+) (?:small|text) tools/g))
-      assert.equal(Number(count), TOOLS.size, file);
+      assert.equal(Number(count), search('').length, file);
 });

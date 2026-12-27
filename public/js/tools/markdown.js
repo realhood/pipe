@@ -30,7 +30,7 @@ export const codeBlocks = text => parts(text).filter(part => part.code);
 
 export function extractCode(text) {
   const blocks = codeBlocks(text);
-  if (!blocks.length) throw new Error('No code blocks found. They start and end with ```.');
+  if (!blocks.length) throw new Error('There is no code block in this text. Code blocks start and end with ``` on their own line.');
   return blocks.map(block => block.text).join('\n\n');
 }
 
@@ -42,12 +42,13 @@ const inlineToText = line => line.split(/(`+)(.+?)\1(?!`)/).map((piece, i) => {
   if (i % 3 === 2) return piece.replace(/^ (.*\S.*) $/, '$1');
   return piece
     .replace(/\\([!-/:-@[-`{-~])/g, (_, mark) => String.fromCharCode(HIDE + mark.charCodeAt(0)))
-    .replace(/!\[([^\]]*)\]\([^)\s]*(?:\s+"[^"]*")?\)/g, '$1')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, label, url) => label === url ? url : `${label} (${url})`)
+    .replace(/!\[([^[\]]*)\]\([^)\s]*(?:\s+"[^"]*")?\)/g, '$1')
+    .replace(/\[([^[\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, label, url) => label === url ? url : `${label} (${url})`)
+    .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<((?:https?:\/\/|mailto:)[^>\s]+)>/g, '$1')
-    .replace(/(\*{1,3})(?=\S)(.*?[^\s*])\1/g, '$2')
-    .replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=\S)(.*?[^\s_])\1(?![\p{L}\p{N}_])/gu, '$2')
-    .replace(/~~(?=\S)(.*?\S)~~/g, '$1')
+    .replace(/(\*{1,3})(?=\S)(.{0,1000}?[^\s*])\1/g, '$2')
+    .replace(/(?<![\p{L}\p{N}_])(_{1,3})(?=\S)(.{0,1000}?[^\s_])\1(?![\p{L}\p{N}_])/gu, '$2')
+    .replace(/~~(?=\S)(.{0,1000}?\S)~~/g, '$1')
     .replace(/[\ue000-\ue07f]/g, c => String.fromCharCode(c.charCodeAt(0) - HIDE));
 }).join('');
 

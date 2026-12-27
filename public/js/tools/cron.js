@@ -1,3 +1,5 @@
+import { quote } from './text.js';
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const NICKNAMES = { '@yearly': '0 0 1 1 *', '@annually': '0 0 1 1 *', '@monthly': '0 0 1 * *', '@weekly': '0 0 * * 0', '@daily': '0 0 * * *', '@midnight': '0 0 * * *', '@hourly': '0 * * * *' };
@@ -11,7 +13,9 @@ const FIELDS = [
 
 // Returns every value the field allows, in order.
 function readField(text, { name, min, max, names, first }) {
-  const fail = () => { throw new Error(`“${text}” is not a valid ${name}. It goes from ${min} to ${max}.`); };
+  const fail = () => { throw new Error(/[LW#?]/i.test(text) && !/[a-z]{3}/i.test(text)
+    ? `${quote(text)} works only in some programs, such as Quartz. Standard cron has no L, W, # or ?.`
+    : `${quote(text)} is not a valid ${name}. It goes from ${min} to ${max}.`); };
   const number = part => {
     const index = names?.findIndex(full => full.slice(0, 3).toLowerCase() === part.toLowerCase()) ?? -1;
     const value = index >= 0 ? index + first : /^\d+$/.test(part) ? Number(part) : NaN;
@@ -66,8 +70,12 @@ function describeTime(minutes, hours) {
 export function explainCron(line) {
   if (!line.trim() || line.trim().startsWith('#')) return line;
   const text = NICKNAMES[line.trim().toLowerCase()] ?? line.trim();
-  const fields = text.split(/\s+/);
-  if (fields.length !== 5) throw new Error(`A cron time has 5 parts, but this has ${fields.length}. Leave out the command and the seconds.`);
+  const [, time, command] = text.match(/^((?:\S+\s+){4}\S+)(?:\s+([/~.a-z].*))?$/i) ?? [];
+  const parts = text.split(/\s+/).length;
+  if (!time) throw new Error(parts < 5
+    ? `A cron time has 5 parts (minute, hour, day, month, weekday), but this has ${parts}.`
+    : `This has ${parts} parts and standard cron has 5. If the first part is seconds, remove it.`);
+  const fields = time.split(/\s+/);
   const [minutes, hours, days, months, weekdays] = fields.map((field, i) => readField(field, FIELDS[i]));
 
   const onDays = days.length < 31 && `day ${ranges(days)} of the month`;
@@ -78,5 +86,7 @@ export function explainCron(line) {
     : onDays || onWeekdays ? `on ${onDays || onWeekdays}`
     : 'every day';
   const inMonths = months.length < 12 ? `, in ${ranges(months, month => MONTHS[month - 1])}` : '';
-  return `${describeTime(minutes, hours)}, ${when}${inMonths}`;
+  // Only a day of the month can miss every chosen month, such as February 30.
+  const never = onDays && !(onWeekdays && either) && months.every(month => days[0] > new Date(Date.UTC(2024, month, 0)).getUTCDate());
+  return `${describeTime(minutes, hours)}, ${when}${inMonths}${command ? `: ${command}` : ''}${never ? '. This date does not exist, so it never runs' : ''}`;
 }

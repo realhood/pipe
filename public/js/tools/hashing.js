@@ -18,9 +18,12 @@ function crc32(text) {
   return (~crc >>> 0).toString(16).padStart(8, '0');
 }
 
+// Copied text often ends with a line break, and then the hash matches nobody else's.
+const tell = text => /\n$/.test(text) ? 'Your text ends with a line break, and it is part of this hash.' : '';
+
 export default [
-  ...SHA.map(name => ({ id: name.toLowerCase(), about: `${name} hash of the text`, run: text => hash(name, text) })),
-  { id: 'sha-all', about: 'All four SHA hashes at once', run: hashAll },
-  { id: 'md5', about: 'MD5 hash, for older systems. Not safe for security', run: text => toHex(md5(toBytes(text))) },
-  { id: 'crc32', about: 'CRC32 checksum, for spotting damaged text', run: crc32 },
+  ...SHA.map(name => ({ id: name.toLowerCase(), about: `${name} hash of the text`, run: text => hash(name, text), tell })),
+  { id: 'sha-all', about: 'All four SHA hashes at once', run: hashAll, tell },
+  { id: 'md5', about: 'MD5 hash, for older systems. Not safe for security', run: text => toHex(md5(toBytes(text))), tell },
+  { id: 'crc32', about: 'CRC32 checksum, for spotting damaged text', run: crc32, tell },
 ];

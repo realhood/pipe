@@ -18,6 +18,6 @@ export function subtitlesToText(text) {
       if (words && words !== spoken.at(-1)) spoken.push(words);
     }
   }
-  if (!cues) throw new Error('No subtitles found. This needs an SRT or VTT file.');
+  if (!cues) throw new Error('There are no subtitles here. An SRT or VTT file has lines like 00:00:01,000 --> 00:00:03,000.');
   return spoken.join('\n');
 }

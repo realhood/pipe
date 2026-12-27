@@ -56,7 +56,7 @@ test('letter case and sorting', async () => {
 test('links and hidden characters', async () => {
   assert.equal(run('extract-links', 'See https://a.com/x?y=1. And (https://b.org).'), 'https://a.com/x?y=1\nhttps://b.org');
   fails('extract-emails', 'none');
-  assert.equal(run('clean-links', 'https://a.com/?q=a%20b&utm_source=x#top and https://b.com/?q=a%20b'), 'https://a.com/?q=a+b#top and https://b.com/?q=a%20b');
+  assert.equal(run('clean-links', 'https://a.com/?q=a%20b&utm_source=x#top and https://b.com/?q=a%20b'), 'https://a.com/?q=a%20b#top and https://b.com/?q=a%20b');
   assert.equal(run('show-hidden', 'a\u200bb'), 'a[U+200B]b');
 });
 
@@ -87,7 +87,7 @@ test('suggestions', async () => {
 });
 
 test('steps run in order and stop at the first failure', async () => {
-  assert.deepEqual(await runSteps('YiBh', ['base64-decode', 'uppercase']), { text: 'B A', stages: ['YiBh', 'b a', 'B A'] });
+  assert.deepEqual(await runSteps('YiBh', ['base64-decode', 'uppercase']), { text: 'B A', stages: ['YiBh', 'b a', 'B A'], notices: [] });
   const result = await runSteps('hello', ['uppercase', 'json-format', 'sha-1']);
   assert.equal(result.failed, 1);
   assert.deepEqual(result.stages, ['hello', 'HELLO']);
@@ -105,7 +105,7 @@ test('search finds tools by name and description', () => {
   assert.equal(ids('base64 dec')[0], 'base64-decode');
   assert.equal(ids('decode')[0], 'base64-decode');
   assert.deepEqual(ids('tracking'), ['clean-links']);
-  assert.equal(ids('').length, TOOLS.size);
+  assert.equal(ids('').length, [...TOOLS.values()].filter(tool => !tool.hidden).length);
   assert.deepEqual(ids('zzz'), []);
 });
 

@@ -10,7 +10,7 @@ const joined = (separator, change = word => word) => eachLine(line => words(line
 export default [
   { id: 'uppercase', about: 'ALL CAPITALS', run: text => text.toUpperCase() },
   { id: 'lowercase', about: 'no capitals', run: text => text.toLowerCase() },
-  { id: 'title-case', about: 'Capital At The Start Of Each Word', run: text => text.toLowerCase().replace(/\p{L}[\p{L}\p{M}\p{N}'’]*/gu, capital) },
+  { id: 'title-case', about: 'Capital At The Start Of Each Word', run: text => text.toLowerCase().replace(/(?<![\p{N}\p{L}\p{M}'’])\p{L}/gu, capital) },
   { id: 'camel-case', about: 'camelCaseLikeThis', run: eachLine(line => words(line).map((word, i) => i ? capital(word) : word).join('')) },
   { id: 'pascal-case', about: 'PascalCaseLikeThis', run: joined('', capital) },
   { id: 'snake-case', about: 'snake_case_like_this', run: joined('_') },

@@ -1,5 +1,7 @@
 // Converts between hex, RGB, HSL and OKLCH. OKLCH numbers are from Björn Ottosson's OKLab.
 
+import { quote } from './text.js';
+
 const clamp = value => Math.min(1, Math.max(0, value));
 const round = (value, digits) => Number(value.toFixed(digits)) + 0; // + 0 turns -0 into 0
 const multiply = (matrix, vector) => matrix.map(row => row.reduce((sum, cell, i) => sum + cell * vector[i], 0));
@@ -39,7 +41,7 @@ const hslToRgb = ([h, s, l]) => [0, 8, 4].map(n => {
 });
 
 function parseColor(text) {
-  const fail = () => { throw new Error(`“${text}” is not a color I can read. Try #ff8800, rgb(255 136 0) or oklch(0.7 0.15 60).`); };
+  const fail = () => { throw new Error(`${quote(text)} is not a color this can read. ${/^[a-z]+$/i.test(text) ? 'Color names do not work here. ' : ''}Write it like #ff8800, rgb(255 136 0), hsl(32 100% 50%) or oklch(0.7 0.15 60).`); };
   const [, hex] = text.match(/^#?((?:[\da-f]{3,4}){1,2})$/i) ?? [];
   if (hex) {
     const pairs = hex.length < 5 ? [...hex].map(c => c + c) : hex.match(/../g);

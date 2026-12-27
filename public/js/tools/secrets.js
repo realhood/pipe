@@ -21,6 +21,7 @@ const KINDS = [
   { label: 'CARD', pattern: /(?<![\d۰-۹])[\d۰-۹](?:[ -]?[\d۰-۹]){12,18}(?![\d۰-۹])/g, valid: text => !cardProblem(compact(text)) },
   { label: 'PHONE', pattern: /(?<![\w.۰-۹])(?:(?:\+|00|۰۰)[ -]?[\d۰-۹](?:[ ().-]{0,2}[\d۰-۹]){7,14}|[0۰][9۹](?:[ -]?[\d۰-۹]){9}|\(\d{3}\) ?\d{3}[ -]\d{4}|\d{3}-\d{3}-\d{4})(?![\w۰-۹])/g },
   { label: 'NATIONAL_ID', pattern: /(?<![\w.۰-۹])[\d۰-۹]{3}-?[\d۰-۹]{6}-?[\d۰-۹](?![\w۰-۹])/g, valid: text => !nationalIdProblem(compact(text)) },
+  { label: 'IP', pattern: /(?<![\w:])(?:[\da-f]{0,4}:){2,7}[\da-f]{0,4}(?![\w:])/gi, valid: text => text.length > 4 && URL.canParse(`http://[${text}]`) },
   { label: 'IP', pattern: /(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?![\w.]*\d)/g, valid: validAddress },
 ];
 
@@ -42,6 +43,13 @@ export function hideSecrets(text) {
     if (/^\[[A-Z_]+_\d+\]$/.test(bare)) return match; // already hidden by an earlier kind
     return before + quote + labelFor(label, bare) + quote;
   }), text);
+}
+
+// Counts what was hidden, by kind.
+export function tellHidden(_, output) {
+  const labels = [...new Set(output.match(/\[[A-Z_]+_\d+\]/g))].map(label => label.slice(1).replace(/_\d+\]$/, '').toLowerCase().replaceAll('_', ' '));
+  const kinds = [...new Set(labels)].map(kind => `${labels.filter(other => other === kind).length} × ${kind}`);
+  return `${kinds.length ? `Hidden: ${kinds.join(', ')}.` : 'Nothing was recognised.'} It finds common patterns only, not names or street addresses, so read the result before you share it.`;
 }
 
 export const KNOWN_KEYS = KINDS[2].pattern;
