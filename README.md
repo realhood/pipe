@@ -6,6 +6,8 @@
 text | base64-decode | json-format
 ```
 
+**Use it at [pipe.aleyas.in](https://pipe.aleyas.in).**
+
 Everything runs in the browser. No text is uploaded, and the page's Content Security Policy blocks its scripts from connecting to any server.
 
 - **Chain tools.** Each one works on the result of the one before.
