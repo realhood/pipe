@@ -1,5 +1,6 @@
 // The live pipe between the two boxes. Characters of the visitor's own text flow through it.
-// Each step is a numbered valve, and past a valve the pipe carries that step's output.
+// Each step is a numbered valve with a tap, and past a valve the pipe carries that step's output.
+// It looks like the pipe in the logo: the same outline, letters and taps.
 
 const SVG = 'http://www.w3.org/2000/svg';
 const SPEED = 42; // pixels per second
@@ -32,6 +33,15 @@ function route(width, height, valves) {
   return { points, curves, start: `M0 ${EDGE}` };
 }
 
+// The tap of the logo, standing on the pipe at x y and turned by `angle` degrees.
+function drawTap(parent, x, y, angle, scale) {
+  const tap = draw('g', { class: 'tap', transform: `translate(${x} ${y}) rotate(${angle}) scale(${scale})` }, parent);
+  draw('path', { d: 'M-4 -17V-26M4 -17V-26' }, tap);
+  draw('rect', { x: -11, y: -18, width: 22, height: 7, rx: 2.5 }, tap);
+  draw('rect', { x: -15, y: -36, width: 30, height: 11, rx: 5.5 }, tap);
+  draw('circle', { cy: -30.5, r: 3 }, tap);
+}
+
 export function createPipe(button, { onPause }) {
   const svg = button.querySelector('svg');
   const stillness = matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,6 +61,16 @@ export function createPipe(button, { onPause }) {
 
     const { points, curves, start } = route(width, height, flow.steps.length);
     const path = start + curves.join('');
+    // With many steps the bends come close together, so the pipe gets thinner.
+    const scale = Math.max(0.6, Math.min(1, (height - 2 * EDGE) / (flow.steps.length + 1) / 34));
+    svg.style.setProperty('--scale', scale);
+    radius = 10 * scale;
+    flow.steps.forEach((_, i) => {
+      const [x, y] = points[i + 1];
+      // Outwards at a bend. A single valve sits on a slope, so its tap leans with it.
+      const angle = flow.steps.length === 1 ? 58 : i % 2 ? -90 : 90;
+      drawTap(draw('g', { class: i === flow.failed ? 'failed' : '' }, svg), x, y, angle, scale);
+    });
     draw('path', { d: path, class: 'wall' }, svg);
     line = draw('path', { d: path, class: 'bore' }, svg);
     valveDistances = flow.steps.map((_, i) =>
@@ -61,14 +81,13 @@ export function createPipe(button, { onPause }) {
     const layer = draw('g', { class: flow.failed === undefined ? 'drops' : 'drops stuck' }, svg);
     drops = Array.from({ length: Math.max(0, Math.ceil(end / SPACING)) }, () => draw('text', {}, layer));
 
-    radius = Math.max(6, Math.min(12, (height - 2 * EDGE) / (flow.steps.length + 1) * 0.4));
     covers = [[0, 12], [line.getTotalLength(), 12], ...valveDistances.map(distance => [distance, radius + 5])];
     valves = flow.steps.map((id, i) => {
       const [x, y] = points[i + 1];
       const valve = draw('g', { class: i === flow.failed ? 'valve failed' : 'valve', transform: `translate(${x} ${y})` }, svg);
       draw('title', {}, valve).textContent = id;
       draw('circle', { r: radius }, valve);
-      draw('text', { 'font-size': radius }, valve).textContent = i === flow.failed ? '×' : i + 1;
+      draw('text', { 'font-size': radius * 1.15 }, valve).textContent = i === flow.failed ? '×' : i + 1;
       return valve;
     });
     draw('rect', { class: 'flange', x: 0, y: EDGE - 17, width: 6, height: 34 }, svg);
@@ -135,7 +154,6 @@ export function createPipe(button, { onPause }) {
         const found = [...text.slice(0, 400)].filter(c => VISIBLE.test(c));
         return found.length ? found : ['·'];
       });
-      button.classList.toggle('idle', !flow.stages[0]);
       rebuild();
       run();
     },

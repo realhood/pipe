@@ -136,18 +136,17 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
 #pipe { grid-area: pipe; position: relative; min-height: 0; margin-top: 42px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 #pipe svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #pipe path { fill: none; }
-#pipe .wall { stroke: var(--wire); stroke-width: 24; }
-#pipe .bore { stroke: var(--card); stroke-width: 21; }
-#pipe .flange { fill: var(--wire); }
-#pipe text { fill: var(--blue); font: 500 13px var(--mono); text-anchor: middle; dominant-baseline: central; }
+#pipe .wall { stroke: var(--ink); stroke-width: calc(24px * var(--scale)); }
+#pipe .bore { stroke: var(--paper); stroke-width: calc(24px * var(--scale) - 4px); }
+#pipe .flange { fill: var(--ink); }
+#pipe text { fill: var(--blue); font-family: var(--mono); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+#pipe .drops { font-size: calc(12px * var(--scale)); }
 #pipe .covered { visibility: hidden; }
-#pipe .stuck text { fill: var(--error); }
-#pipe circle { fill: var(--fill); stroke: var(--paper); stroke-width: 3; }
-#pipe .failed circle { fill: var(--fill-error); }
-#pipe .valve text { fill: #fff; font-weight: 700; }
-#pipe:not(.idle) :is(.wall, .flange) { stroke: var(--blue); }
-#pipe:not(.idle) .flange { fill: var(--blue); stroke: none; }
-#pipe.idle .drops text { fill: var(--quiet); }
+#pipe .valve circle, #pipe .tap :is(path, rect) { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+#pipe .tap circle { fill: var(--blue); }
+#pipe :is(.stuck text, .failed text, .failed .tap circle) { fill: var(--error); }
+#pipe .failed circle { stroke: var(--error); }
+#pipe .failed .tap circle { stroke: none; }
 
 /* All tools */
 .index { grid-area: index; padding-top: 16px; }
@@ -160,7 +159,8 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
 
 /* One line of fixed height, so the list below never jumps under the pointer. */
 #recent { display: flex; align-items: center; gap: 6px; height: 30px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; color: var(--quiet); }
-#recent button { flex: none; min-height: 28px; padding: 0 9px; box-shadow: none; background: var(--hover); font: 400 13px/1.2 var(--mono); }
+#recent > * { flex: none; }
+#recent button { min-height: 28px; padding: 0 9px; box-shadow: none; background: var(--hover); font: 400 13px/1.2 var(--mono); }
 #recent button:focus-visible { outline-offset: -2px; }
 #about { margin-bottom: 14px; color: var(--quiet); }
 #list { columns: 7 160px; column-gap: 10px; }
