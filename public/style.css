@@ -121,6 +121,11 @@ main { display: grid; grid-template: "intro intro intro" "command command comman
 :root:has(.dragging) { cursor: grabbing; }
 #search { flex: 1 1 24ch; min-height: 32px; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; caret-color: var(--blue); caret-shape: block; }
 
+/* Saving the steps under a name */
+#save-form { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 6px 4px 0; padding-top: 10px; border-top: 1px solid var(--hairline); color: var(--body); font: 400 13px/1.4 var(--sans); }
+#save-name { flex: 0 1 280px; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: 400 14px var(--sans); }
+#save-name:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
 /* Settings of the steps, one row each */
 #settings { flex: 1 1 100%; display: grid; gap: 8px; margin: 4px 6px 4px 0; }
 #settings:empty { display: none; }
@@ -203,6 +208,9 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
 #list section { break-inside: avoid; padding-bottom: 16px; }
 #list h2 { padding: 4px 8px 6px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
 #list li button { width: 100%; min-height: 24px; padding: 0 8px; background: none; box-shadow: none; color: var(--body); font: 400 13px/1.5 var(--mono); text-align: start; }
+#list .saved { display: flex; }
+#list .saved button:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#list .saved .delete { flex: none; width: 24px; padding: 0; color: var(--quiet); text-align: center; }
 #list li .next { background: var(--fill); color: #fff; }
 @media (hover: hover) { #list li button:hover { background: var(--fill); color: #fff; } }
 
@@ -210,8 +218,9 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
 .privacy h2 { grid-row: span 2; font-size: clamp(32px, 3.5vw, 49px); text-wrap: balance; }
 .privacy p { max-width: 62ch; color: var(--body); }
 
-#status { position: fixed; bottom: 24px; left: 50%; z-index: 3; translate: -50% 0; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: 13px; }
-#status:not(:empty) { width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; }
+#status { position: fixed; bottom: 24px; left: 50%; z-index: 3; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); translate: -50% 0; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: 13px; overflow-wrap: anywhere; }
+#status:has(span:not(:empty)) { padding: 10px 16px; }
+#status button { min-height: 28px; background: none; box-shadow: inset 0 0 0 1px currentColor; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
@@ -228,6 +237,8 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
   #list { columns: 2; column-gap: 8px; }
   #list li button { min-height: 40px; overflow-wrap: anywhere; }
   .privacy { grid-template-columns: 1fr; scroll-margin-top: 240px; }
+  #save-name { flex: 1 1 100%; min-height: 40px; font-size: 16px; }
+  #list .saved .delete { width: 40px; }
   #settings .text { flex: 1 1 100%; }
   #settings :is(input[type="text"], select) { min-height: 40px; font-size: 16px; }
   /* One under the other, because two columns are too narrow to read. */

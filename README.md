@@ -19,6 +19,8 @@ Everything runs in the browser. No text is uploaded, and the page's Content Secu
 - **Change the order.** Drag a step, or use the arrow keys, and the result follows at once.
 - **Set it up your way.** Find and replace, regex, split, join and filter have settings, and a regex that never ends is stopped.
 - **Compare two texts.** Both go through your steps first, so you can sort the keys of two JSON files and then see what differs.
+- **Save your steps.** Give them a name, and they wait among the tools in your browser.
+- **Works without internet.** Open the page once and it opens offline too. You can also install it as an app.
 - **Know what happened.** Each step says what it removed or assumed, and errors say where the mistake is.
 - **Share the steps.** The link holds the steps and their settings, never the text in the boxes.
 - **Get suggestions.** Paste a JWT, Base64, JSON or a link with tracking, and the page offers the tool for it.
@@ -44,7 +46,8 @@ npm test
    { id: 'uppercase', about: 'ALL CAPITALS', run: text => text.toUpperCase() }
    ```
 
-2. Add its test to `test/every-tool.test.js`. The tests fail if a tool has none.
+2. Run `npm run offline-files`, so the page also has it without internet.
+3. Add its test to `test/every-tool.test.js`. The tests fail if a tool has none.
 
 The page, the search and the links pick it up on their own. `public/js/tools/index.js` explains the fields.
 
@@ -63,6 +66,8 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | `public/js/pipe.js` | Draws the live pipe between the boxes |
 | `public/js/logo.js` | The logo, one pipe that carries your text |
 | `public/js/reorder.js` | Lets you drag steps into another order |
+| `public/js/saved.js` | Keeps the steps you save |
+| `public/sw.js` | Opens the page without internet |
 | `public/js/recent.js` | Remembers the last tools you used |
 | `public/js/theme.js` | Dark by default, light on request |
 | `test/` | Tests for the tools and the pipeline |

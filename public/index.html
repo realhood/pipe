@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The browser may load only this site's own files, and scripts may not contact any server at all. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Pipe: 87 text tools you can join, aleyas.in</title>
 <meta name="description" content="Encode, decode, convert and clean text in your browser. Join tools with pipes, share the steps as a link, and work with Persian text and dates.">
 <meta name="theme-color" content="#0b0d12">
 <link rel="canonical" href="https://pipe.aleyas.in/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 <script src="js/theme.js"></script>
 <script type="module" src="js/app.js"></script>
@@ -66,8 +68,15 @@
     <ol id="steps"></ol>
     <span class="pipe" aria-hidden="true">|</span>
     <input id="search" type="text" aria-label="Find a tool. Enter adds the first match" aria-describedby="about" placeholder="type a tool, press Enter" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button id="save" type="button" aria-expanded="false" aria-controls="save-form">Save</button>
     <button id="link" type="button">Copy link</button>
     <button id="clear" type="button">Clear</button>
+    <form id="save-form" hidden>
+      <label for="save-name">Name for these steps</label>
+      <input id="save-name" type="text" maxlength="60" required autocomplete="off" spellcheck="false" dir="auto">
+      <button class="primary" type="submit">Save</button>
+      <button id="save-cancel" type="button">Cancel</button>
+    </form>
     <ul id="settings"></ul>
   </section>
 
@@ -112,10 +121,11 @@
 
   <section class="privacy" id="privacy">
     <h2>What happens to your text</h2>
-    <p>Nothing is uploaded. The tools are plain JavaScript that runs in your browser. There is no account and no cookie. Your browser remembers only your light or dark choice and the names of the tools you used last, and a copied link holds the steps and what you typed in their settings, never the text in the boxes.</p>
-    <p>You can check it: load the page, turn off your internet, and it keeps working. The page also tells your browser to refuse any connection its scripts try to make. <a href="https://github.com/realhood/pipe">The source code is on GitHub</a>.</p>
+    <p>Nothing is uploaded. The tools are plain JavaScript that runs in your browser. There is no account and no cookie. Your browser remembers only your light or dark choice, the names of the tools you used last, and the steps you save with their settings. A copied link holds the steps and what you typed in their settings, never the text in the boxes.</p>
+    <p>You can check it: open the page once, turn off your internet, and open it again. It still works, and you can install it as an app from your browser’s menu. The page also tells your browser to refuse any connection its scripts try to make. <a href="https://github.com/realhood/pipe">The source code is on GitHub</a>.</p>
+    <p id="offline" hidden>This browser has saved the page, so it opens without internet.</p>
   </section>
 </main>
-<p id="status" role="status"></p>
+<div id="status"><span role="status"></span></div>
 </body>
 </html>

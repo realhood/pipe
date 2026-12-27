@@ -4,6 +4,7 @@ import { createPipe } from './pipe.js';
 import { makeReorderable } from './reorder.js';
 import { recentTools, rememberTool } from './recent.js';
 import { runSteps, search, suggest } from './pipeline.js';
+import { isSaved, removePipeline, savedPipelines, savePipeline } from './saved.js';
 import { drawSettings } from './settings.js';
 import { createStep, stepsFromHash, stepsToHash } from './steps.js';
 import { GROUPS, TOOLS } from './tools/index.js';
@@ -51,6 +52,7 @@ function setSteps(next) {
   steps = next;
   updateAddress();
   drawSteps();
+  if (!steps.length) openSaveForm(false);
   update();
 }
 
@@ -93,8 +95,49 @@ function drawSteps() {
     return item;
   }));
   drawSettings($('settings'), steps, changeSetting);
-  $('link').disabled = $('clear').disabled = !steps.length;
+  $('save').disabled = $('link').disabled = $('clear').disabled = !steps.length;
 }
+
+// Saved pipelines
+
+function openSaveForm(isOpen) {
+  $('save-form').hidden = !isOpen;
+  $('save').setAttribute('aria-expanded', isOpen);
+  if (isOpen) $('save-name').focus();
+}
+
+function labelSaveForm() {
+  $('save-form').querySelector('[type="submit"]').textContent = isSaved($('save-name').value.trim()) ? 'Replace' : 'Save';
+}
+
+function onSave(event) {
+  event.preventDefault();
+  const name = $('save-name').value.trim();
+  if (!name || !steps.length) return;
+  const worked = savePipeline(name, stepsToHash(steps));
+  tell(worked ? `Saved “${name}” in this browser.` : 'Your browser did not allow saving. Copy the link instead.');
+  if (!worked) return;
+  $('save-name').value = '';
+  labelSaveForm();
+  openSaveForm(false);
+  drawList();
+}
+
+// Saved pipelines appear among the tools, so the search finds them too.
+const savedTools = () => savedPipelines().map(({ name, steps: hash }) => ({
+  id: name,
+  about: stepsFromHash(hash).map(step => step.id).join(' | '),
+  open: () => setSteps(stepsFromHash(hash)),
+  remove: () => {
+    removePipeline(name);
+    drawList();
+    tell(`Deleted “${name}”.`, 'Undo', () => {
+      savePipeline(name, hash);
+      drawList();
+      tell(`“${name}” is back.`);
+    });
+  },
+}));
 
 function moveStep(from, to) {
   const [step] = steps.splice(from, 1);
@@ -185,27 +228,36 @@ function makeToolButton(tool, className) {
 
 function findTools(typed) {
   const words = typed.toLowerCase().split(/[\s-]+/);
-  const isCompare = words.every(word => describe(COMPARE).toLowerCase().includes(word));
-  const byName = words.every(word => COMPARE.id.includes(word));
-  return !isCompare ? search(typed) : byName ? [COMPARE, ...search(typed)] : [...search(typed), COMPARE];
+  const matches = text => words.every(word => text.toLowerCase().includes(word));
+  const saved = savedTools().filter(tool => matches(tool.id));
+  const compareFirst = matches(COMPARE.id) ? [COMPARE] : [];
+  const compareLast = !compareFirst.length && matches(COMPARE.about) ? [COMPARE] : [];
+  return [...saved, ...compareFirst, ...search(typed), ...compareLast];
 }
 
 function drawList() {
   const typed = searchBox.value.trim();
   const found = findTools(typed);
   const next = typed ? found[0] : undefined;
+  const saved = found.filter(tool => tool.remove);
   restingAbout = next ? `Enter ${next.open ? 'opens' : 'adds'} ${describe(next)}`
     : typed ? 'No tool matches that. Try a shorter word.'
-    : `${found.length - 1} tools. Pick several, then drag the steps to change their order.`;
+    : `${found.length - saved.length - 1} tools. Pick several, then drag the steps to change their order.`;
   showAbout(restingAbout);
 
-  $('list').replaceChildren(...Object.entries({ ...GROUPS, Compare: [COMPARE] }).flatMap(([group, tools]) => {
+  $('list').replaceChildren(...Object.entries({ Saved: saved, ...GROUPS, Compare: [COMPARE] }).flatMap(([group, tools]) => {
     const visible = tools.filter(tool => found.includes(tool));
     if (!visible.length) return [];
     const list = make('ul', '');
     list.append(...visible.map(tool => {
       const item = make('li', '');
       item.append(makeToolButton(tool, tool === next ? 'next' : ''));
+      if (tool.remove) {
+        const remove = makeButton('×', tool.remove, 'delete');
+        remove.setAttribute('aria-label', `Delete ${tool.id}`);
+        item.className = 'saved';
+        item.append(remove);
+      }
       return item;
     }));
     const section = make('section', '');
@@ -239,20 +291,26 @@ const matchHeight = new ResizeObserver(() => {
 matchHeight.observe(input);
 matchHeight.observe(output);
 
-// Copying
+// Short messages at the bottom, with a button when there is something to undo
 
 let hideStatus;
 
+function tell(message, label, action) {
+  const [text, ...rest] = $('status').children;
+  text.textContent = message;
+  rest.forEach(button => button.remove());
+  if (action) $('status').append(makeButton(label, action));
+  clearTimeout(hideStatus);
+  if (message) hideStatus = setTimeout(() => tell(''), action ? 8000 : 2500);
+}
+
 async function copy(text, done) {
-  let message = done;
   try {
     await navigator.clipboard.writeText(text);
+    tell(done);
   } catch {
-    message = 'Your browser did not allow copying.';
+    tell('Your browser did not allow copying.');
   }
-  $('status').textContent = message;
-  clearTimeout(hideStatus);
-  hideStatus = setTimeout(() => { $('status').textContent = ''; }, 2500);
 }
 
 input.addEventListener('input', update);
@@ -263,6 +321,13 @@ $('close-compare').addEventListener('click', () => {
   openCompare(false);
   $('open-compare').focus();
 });
+$('save').addEventListener('click', () => openSaveForm($('save-form').hidden));
+$('save-cancel').addEventListener('click', () => {
+  openSaveForm(false);
+  $('save').focus();
+});
+$('save-name').addEventListener('input', labelSaveForm);
+$('save-form').addEventListener('submit', onSave);
 $('clear').addEventListener('click', () => setSteps([]));
 $('link').addEventListener('click', () => copy(new URL(stepsToHash(steps), location.href).href, 'Link copied. It holds the steps and their settings, not your text.'));
 $('copy').addEventListener('click', () => copy(output.value, 'Result copied.'));
@@ -283,3 +348,11 @@ drawSteps();
 drawRecent();
 drawList();
 update();
+
+addEventListener('storage', drawList); // another tab saved or deleted a pipeline
+
+// Without internet the page opens from a copy that sw.js keeps. Private windows may refuse this.
+navigator.serviceWorker?.register('sw.js')
+  .then(() => navigator.serviceWorker.ready)
+  .then(() => { $('offline').hidden = false; })
+  .catch(() => {});
