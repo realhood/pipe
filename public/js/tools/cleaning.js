@@ -1,26 +1,30 @@
-const extract = (pattern, what) => text => {
-  const found = [...new Set(text.match(pattern))];
-  if (!found.length) throw new Error(`No ${what} found.`);
-  return found.join('\n');
-};
-
-const LINK = /https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]}]/g;
-const TRACKING = /^(utm_\w+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|yclid|igshid|mc_eid|mc_cid|_hsenc|_hsmi)$/i;
-const cleanLinks = text => text.replace(LINK, link => {
-  if (!URL.canParse(link)) return link;
-  const url = new URL(link);
-  const tracking = [...url.searchParams.keys()].filter(key => TRACKING.test(key));
-  tracking.forEach(key => url.searchParams.delete(key));
-  return tracking.length ? url.href : link;
-});
+import { eachLine } from './text.js';
 
 const HIDDEN = /[\u00a0\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
 const showHidden = text => text.replace(HIDDEN, c =>
   `[U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}]`);
 
+// Keeps the joiners that Persian words and emoji need, and turns no-break spaces into normal ones.
+const removeHidden = text => text.replace(HIDDEN, c =>
+  c === '\u00a0' ? ' ' : c === '\u200c' || c === '\u200d' ? c : '');
+
+// Letters that Unicode does not treat as a base letter plus an accent.
+const LETTERS = { ß: 'ss', ẞ: 'SS', æ: 'ae', Æ: 'AE', œ: 'oe', Œ: 'OE', ø: 'o', Ø: 'O', ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', ð: 'd', Ð: 'D', þ: 'th', Þ: 'Th', ı: 'i' };
+// Only Latin letters, because marks change the letter itself in scripts such as Persian and Cyrillic.
+const removeAccents = text => text.replace(/\p{Script=Latin}\p{M}*/gu, letter => {
+  const plain = letter.normalize('NFD').replace(/\p{M}/gu, '');
+  return LETTERS[plain] ?? plain;
+});
+
+const straightQuotes = text => text.replace(/[‘’‚‛]/g, "'").replace(/[“”„‟]/g, '"');
+
+const slugify = eachLine(line =>
+  (removeAccents(straightQuotes(line)).replaceAll("'", '').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).join('-'));
+
 export default [
-  { id: 'extract-links', about: 'List every web link in the text', run: extract(LINK, 'links') },
-  { id: 'extract-emails', about: 'List every email address in the text', run: extract(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, 'email addresses') },
-  { id: 'clean-links', about: 'Remove tracking such as utm_source and fbclid from links', run: cleanLinks, looks: /[?&](utm_|fbclid|gclid|gbraid|wbraid|dclid|msclkid|yclid|igshid|mc_|_hs)/i },
   { id: 'show-hidden', about: 'Reveal invisible characters', run: showHidden },
+  { id: 'remove-hidden', about: 'Remove invisible characters, but keep the Persian half-space', run: removeHidden, looks: /[\u00ad\u200b\u2060\ufeff]/ },
+  { id: 'straight-quotes', about: 'Curly quotes to plain ones', run: straightQuotes },
+  { id: 'remove-accents', about: 'Café to Cafe', run: removeAccents },
+  { id: 'slugify', about: 'Turn a title into the end of a link, like my-first-post', run: slugify },
 ];

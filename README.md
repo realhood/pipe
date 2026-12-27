@@ -1,6 +1,6 @@
-# Text tools
+# Pipe
 
-45 small tools that encode, decode, convert and clean text, joined with pipes:
+69 small tools that encode, decode, convert and clean text, and that you can join:
 
 ```
 text | base64-decode | json-format
@@ -11,7 +11,8 @@ Everything runs in the browser. No text is uploaded, and the page's Content Secu
 - **Chain tools.** Each one works on the result of the one before.
 - **Share the steps.** The link holds the names of the steps, never the text.
 - **Get suggestions.** Paste a JWT, Base64, JSON or a link with tracking, and the page offers the tool for it.
-- **Persian text.** Convert dates between the Gregorian and Persian calendars, fix Arabic letters, and switch digits.
+- **See it flow.** The pipe between the boxes carries the characters of your text and shows them change at each step.
+- **Persian text.** Fix text typed with the wrong keyboard, convert dates between the Gregorian and Persian calendars, and write numbers in words.
 
 ## Run it
 
@@ -30,7 +31,7 @@ npm test
    { id: 'uppercase', about: 'ALL CAPITALS', run: text => text.toUpperCase() }
    ```
 
-2. Add a test in `test/tools.test.js`.
+2. Add a test in `test/`.
 
 The page, the search and the links pick it up on their own. `public/js/tools/index.js` explains the fields.
 
@@ -40,7 +41,8 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | --- | --- |
 | `public/js/tools/` | The tools, one file per group |
 | `public/js/pipeline.js` | Runs steps, reads links, suggests and searches |
-| `public/js/app.js` | Everything that touches the page |
+| `public/js/app.js` | Connects the page to the pipeline |
+| `public/js/pipe.js` | Draws the live pipe between the boxes |
 | `public/js/theme.js` | Dark by default, light on request |
 | `test/` | Tests for the tools and the pipeline |
 

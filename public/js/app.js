@@ -1,3 +1,4 @@
+import { createPipe } from './pipe.js';
 import { runSteps, search, stepsFromHash, stepsToHash, suggest } from './pipeline.js';
 import { GROUPS, TOOLS } from './tools/index.js';
 
@@ -5,6 +6,7 @@ const $ = id => document.getElementById(id);
 const input = $('input');
 const output = $('output');
 const searchBox = $('search');
+const pipe = createPipe($('pipe'));
 let steps = stepsFromHash(location.hash);
 
 function make(tag, text, className = '') {
@@ -55,11 +57,12 @@ let latestUpdate = 0;
 async function update() {
   const thisUpdate = ++latestUpdate;
   // Without text there is nothing to run, so opening a shared link shows no error.
-  const result = input.value ? await runSteps(input.value, steps) : { text: '' };
+  const result = input.value ? await runSteps(input.value, steps) : { text: '', stages: [''] };
   const ideas = result.text ? await suggest(result.text) : [];
   if (thisUpdate !== latestUpdate) return; // a newer edit is already being worked on
 
   drawSteps(result.failed);
+  pipe.show({ stages: result.stages, steps, failed: result.failed });
   output.value = result.text ?? '';
   $('error').textContent = result.message ?? '';
   $('count').textContent = output.value && countText(output.value);
@@ -115,6 +118,17 @@ function onSearchKey(event) {
     setSteps(steps.slice(0, -1));
   }
 }
+
+// Dragging the corner of one box resizes the other one too.
+let boxHeight = '';
+const matchHeight = new ResizeObserver(() => {
+  const dragged = [input, output].find(box => box.style.height && box.style.height !== boxHeight);
+  if (!dragged) return;
+  boxHeight = dragged.style.height;
+  input.style.height = output.style.height = boxHeight;
+});
+matchHeight.observe(input);
+matchHeight.observe(output);
 
 // Copying
 

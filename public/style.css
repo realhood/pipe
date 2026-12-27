@@ -52,11 +52,11 @@ header a:hover { color: var(--blue); }
 header .home { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
 header a.primary { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 16px; color: #fff; }
 
-main { display: grid; grid-template: "intro intro intro" "command command command" "from wire to" "index index index" "privacy privacy privacy" / 1fr 56px 1fr; padding: 28px var(--gutter) 88px; }
+main { display: grid; grid-template: "intro intro intro" "command command command" "from pipe to" "index index index" "privacy privacy privacy" / 1fr 148px 1fr; padding: 28px var(--gutter) 88px; }
 
 .intro { grid-area: intro; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 48px; }
 h1 { position: relative; font-size: clamp(48px, 5vw, 72px); }
-.intro p { flex: 1 1 300px; max-width: 50ch; color: var(--body); }
+.intro p { flex: 1 1 300px; max-width: 62ch; color: var(--body); }
 
 /* The selection box from design apps. It sits on the headline until you work in a field, then moves there. */
 h1::after, .pane::after {
@@ -99,18 +99,31 @@ h1::after, .pane::after {
 .bar label { font-weight: 700; }
 #suggestions, #count { margin-right: auto; color: var(--quiet); }
 #suggestions button { min-height: 28px; margin-left: 4px; color: var(--blue); font: 400 13px/1.2 var(--mono); }
-textarea { grid-area: 2 / 1; width: 100%; height: 172px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 3px; outline: 0; background: var(--card); color: inherit; font: 400 14px/1.6 var(--mono); resize: vertical; }
+textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 3px; outline: 0; background: var(--card); color: inherit; font: 400 14px/1.6 var(--mono); resize: vertical; }
 #error { grid-area: 2 / 1; align-self: start; padding: 13px 15px; color: var(--error); font: 400 14px/1.6 var(--mono); overflow-wrap: anywhere; }
 #error:empty { padding: 0; }
 
-/* Joins the two boxes, and turns blue once there is a result. */
-.wire { grid-area: wire; align-self: center; height: 8px; margin: 42px 8px 0; background: radial-gradient(circle at 4px 4px, currentColor 3.5px, transparent 4px), radial-gradient(circle at calc(100% - 4px) 4px, currentColor 3.5px, transparent 4px), linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat; color: var(--wire); transition: color .2s; }
-main:has(#copy:enabled) .wire { color: var(--blue); }
+/* The live pipe between the boxes, drawn by pipe.js */
+#pipe { grid-area: pipe; position: relative; min-height: 0; margin-top: 42px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+#pipe svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#pipe path { fill: none; }
+#pipe .wall { stroke: var(--wire); stroke-width: 24; }
+#pipe .bore { stroke: var(--card); stroke-width: 21; }
+#pipe .flange { fill: var(--wire); }
+#pipe text { fill: var(--blue); font: 500 13px var(--mono); text-anchor: middle; dominant-baseline: central; }
+#pipe .covered { visibility: hidden; }
+#pipe .stuck text { fill: var(--error); }
+#pipe circle { fill: var(--fill); stroke: var(--paper); stroke-width: 3; }
+#pipe .failed circle { fill: var(--fill-error); }
+#pipe .valve text { fill: #fff; font-weight: 700; }
+#pipe:not(.idle) :is(.wall, .flange) { stroke: var(--blue); }
+#pipe:not(.idle) .flange { fill: var(--blue); stroke: none; }
+#pipe.idle .drops text { fill: var(--quiet); }
 
 /* All tools */
 .index { grid-area: index; padding-top: 16px; }
 #about { margin-bottom: 14px; color: var(--quiet); }
-#list { columns: 5 200px; column-gap: 24px; }
+#list { columns: 7 160px; column-gap: 10px; }
 #list section { break-inside: avoid; padding-bottom: 16px; }
 #list h2 { padding: 4px 8px 6px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
 #list li button { width: 100%; min-height: 24px; padding: 0 8px; background: none; box-shadow: none; color: var(--body); font: 400 13px/1.5 var(--mono); text-align: start; }
@@ -129,7 +142,7 @@ main:has(#copy:enabled) .wire { color: var(--blue); }
 @media (max-width: 760px) {
   header { position: static; gap: 14px; white-space: nowrap; }
   main { grid-template: "intro" "from" "command" "to" "index" "privacy" / 1fr; padding-top: 24px; }
-  .wire { display: none; }
+  #pipe { display: none; }
   .command { margin-block: 14px 4px; }
   textarea { height: 130px; font-size: 16px; } /* iPhones zoom in on fields with smaller text */
   button { min-height: 40px; }

@@ -87,9 +87,10 @@ test('suggestions', async () => {
 });
 
 test('steps run in order and stop at the first failure', async () => {
-  assert.deepEqual(await runSteps('YiBh', ['base64-decode', 'uppercase']), { text: 'B A' });
+  assert.deepEqual(await runSteps('YiBh', ['base64-decode', 'uppercase']), { text: 'B A', stages: ['YiBh', 'b a', 'B A'] });
   const result = await runSteps('hello', ['uppercase', 'json-format', 'sha-1']);
   assert.equal(result.failed, 1);
+  assert.deepEqual(result.stages, ['hello', 'HELLO']);
   assert.match(result.message, /^json-format: /);
 });
 

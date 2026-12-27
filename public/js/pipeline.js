@@ -5,15 +5,18 @@ export const stepsFromHash = hash => hash.slice(1).split(',').filter(id => TOOLS
 export const stepsToHash = steps => '#' + steps.join(',');
 
 // Runs the steps in order. On a failure it returns { failed, message } instead of { text }.
+// `stages` always holds the starting text and the output of each step that worked.
 export async function runSteps(text, steps) {
+  const stages = [text];
   for (const [i, id] of steps.entries()) {
     try {
       text = await TOOLS.get(id).run(text);
+      stages.push(text);
     } catch (error) {
-      return { failed: i, message: `${id}: ${error.message}` };
+      return { failed: i, message: `${id}: ${error.message}`, stages };
     }
   }
-  return { text };
+  return { text, stages };
 }
 
 // Suggests only tools that work on this text and change it.
