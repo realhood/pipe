@@ -1,0 +1,7 @@
+{
+  "name": "aleyasin-tools",
+  "compatibility_date": "2026-01-01",
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "tools.aleyas.in", "custom_domain": true }],
+  "workers_dev": false
+}

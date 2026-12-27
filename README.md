@@ -1,0 +1,48 @@
+# Text tools
+
+45 small tools that encode, decode, convert and clean text, joined with pipes:
+
+```
+text | base64-decode | json-format
+```
+
+Everything runs in the browser. No text is uploaded, and the page's Content Security Policy blocks its scripts from connecting to any server.
+
+- **Chain tools.** Each one works on the result of the one before.
+- **Share the steps.** The link holds the names of the steps, never the text.
+- **Get suggestions.** Paste a JWT, Base64, JSON or a link with tracking, and the page offers the tool for it.
+- **Persian text.** Convert dates between the Gregorian and Persian calendars, fix Arabic letters, and switch digits.
+
+## Run it
+
+There is nothing to install or build. You need Python 3 for the local server and Node 24 or newer for the tests.
+
+```bash
+npm start   # http://localhost:8799
+npm test
+```
+
+## Add a tool
+
+1. Add an entry to the file for its group in `public/js/tools/`:
+
+   ```js
+   { id: 'uppercase', about: 'ALL CAPITALS', run: text => text.toUpperCase() }
+   ```
+
+2. Add a test in `test/tools.test.js`.
+
+The page, the search and the links pick it up on their own. `public/js/tools/index.js` explains the fields.
+
+## Code
+
+| Path | What it does |
+| --- | --- |
+| `public/js/tools/` | The tools, one file per group |
+| `public/js/pipeline.js` | Runs steps, reads links, suggests and searches |
+| `public/js/app.js` | Everything that touches the page |
+| `test/` | Tests for the tools and the pipeline |
+
+## License
+
+[MIT](LICENSE)

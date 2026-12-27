@@ -1,0 +1,11 @@
+{
+  "name": "text-tools",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8799 --bind 127.0.0.1 --directory public",
+    "test": "node --test",
+    "publish-site": "npm test && wrangler deploy"
+  }
+}
