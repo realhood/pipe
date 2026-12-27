@@ -1,4 +1,9 @@
-# Pipe
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.gif">
+    <img src="docs/logo-light.gif" alt="Pipe" width="390">
+  </picture>
+</h1>
 
 87 small tools that encode, convert, check and clean text, and that you can join:
 

@@ -52,7 +52,8 @@ export function createLogo(svg, { onTurn }) {
     const d = pathOf(from, LAYERS[i + 1] ? LAYERS[i + 1] + 1 : CURVES.length);
     draw('path', { d, class: 'wall' }, group);
     draw('path', { d, class: 'bore' }, group);
-    return { group, start: lengthOf(from) };
+    // Letters move up a layer half a letter early, or the new layer would cover half of them.
+    return { group, start: Math.max(0, lengthOf(from) - 7) };
   });
   const spokes = Array.from({ length: WHEEL.spokes }, () => ['spoke-under', 'spoke'].map(name =>
     draw('line', { x1: WHEEL.x, y1: WHEEL.y, class: name }, svg.querySelector('.spokes'))));
