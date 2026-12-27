@@ -1,6 +1,6 @@
 # Pipe
 
-69 small tools that encode, decode, convert and clean text, and that you can join:
+81 small tools that encode, convert, check and clean text, and that you can join:
 
 ```
 text | base64-decode | json-format
@@ -12,6 +12,8 @@ Everything runs in the browser. No text is uploaded, and the page's Content Secu
 - **Share the steps.** The link holds the names of the steps, never the text.
 - **Get suggestions.** Paste a JWT, Base64, JSON or a link with tracking, and the page offers the tool for it.
 - **See it flow.** The pipe between the boxes carries the characters of your text and shows them change at each step.
+- **Safer prompts.** Hide keys, passwords and phone numbers before you paste text into a chatbot, and pull the JSON or code out of its reply.
+- **Code.** Turn sample JSON into TypeScript or JSON Schema, a curl command into `fetch`, and a cron time into words.
 - **Persian text.** Fix text typed with the wrong keyboard, convert dates between the Gregorian and Persian calendars, and write numbers in words.
 
 ## Run it
@@ -43,6 +45,7 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | `public/js/pipeline.js` | Runs steps, reads links, suggests and searches |
 | `public/js/app.js` | Connects the page to the pipeline |
 | `public/js/pipe.js` | Draws the live pipe between the boxes |
+| `public/js/recent.js` | Remembers the last tools you used |
 | `public/js/theme.js` | Dark by default, light on request |
 | `test/` | Tests for the tools and the pipeline |
 

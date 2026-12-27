@@ -1,4 +1,5 @@
 import { createPipe } from './pipe.js';
+import { recentTools, rememberTool } from './recent.js';
 import { runSteps, search, stepsFromHash, stepsToHash, suggest } from './pipeline.js';
 import { GROUPS, TOOLS } from './tools/index.js';
 
@@ -31,7 +32,19 @@ function setSteps(next) {
   update();
 }
 
-const addStep = id => setSteps([...steps, id]);
+function addStep(id) {
+  rememberTool(id);
+  drawRecent();
+  setSteps([...steps, id]);
+}
+
+function drawRecent() {
+  const ids = recentTools();
+  $('recent').replaceChildren(
+    make('span', ids.length ? 'Recent' : 'Tools you use will wait here for next time.'),
+    ...ids.map(id => makeToolButton(TOOLS.get(id))),
+  );
+}
 
 function drawSteps(failed) {
   $('steps').replaceChildren(...steps.map((id, i) => {
@@ -44,6 +57,7 @@ function drawSteps(failed) {
     item.append(button);
     return item;
   }));
+  $('note').textContent = [...new Set(steps)].map(id => TOOLS.get(id).note).filter(Boolean).join(' ');
   $('link').disabled = $('clear').disabled = !steps.length;
 }
 
@@ -77,27 +91,32 @@ async function update() {
 
 const describe = tool => `${tool.id}: ${tool.about}`;
 const showAbout = text => { $('about').textContent = text; };
+let restingAbout = '';
+
+function makeToolButton(tool, className) {
+  const button = makeButton(tool.id, () => addStep(tool.id), className);
+  button.title = tool.about;
+  for (const type of ['mouseenter', 'focus']) button.addEventListener(type, () => showAbout(describe(tool)));
+  for (const type of ['mouseleave', 'blur']) button.addEventListener(type, () => showAbout(restingAbout));
+  return button;
+}
 
 function drawList() {
   const typed = searchBox.value.trim();
   const found = search(typed);
   const next = typed ? found[0] : undefined;
-  const resting = next ? `Enter adds ${describe(next)}`
+  restingAbout = next ? `Enter adds ${describe(next)}`
     : typed ? 'No tool matches that. Try a shorter word.'
     : `${TOOLS.size} tools. Pick several to run them one after another.`;
-  showAbout(resting);
+  showAbout(restingAbout);
 
   $('list').replaceChildren(...Object.entries(GROUPS).flatMap(([group, tools]) => {
     const visible = tools.filter(tool => found.includes(tool));
     if (!visible.length) return [];
     const list = make('ul', '');
     list.append(...visible.map(tool => {
-      const button = makeButton(tool.id, () => addStep(tool.id), tool === next ? 'next' : '');
-      button.title = tool.about;
-      for (const type of ['mouseenter', 'focus']) button.addEventListener(type, () => showAbout(describe(tool)));
-      for (const type of ['mouseleave', 'blur']) button.addEventListener(type, () => showAbout(resting));
       const item = make('li', '');
-      item.append(button);
+      item.append(makeToolButton(tool, tool === next ? 'next' : ''));
       return item;
     }));
     const section = make('section', '');
@@ -163,5 +182,6 @@ addEventListener('hashchange', () => {
   update();
 });
 
+drawRecent();
 drawList();
 update();

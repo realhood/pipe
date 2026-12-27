@@ -13,7 +13,7 @@ const check = problem => eachLine(line => {
 const isRepeated = digits => /^(\d)\1*$/.test(digits);
 const WRONG = 'the check digit is wrong';
 
-function nationalIdProblem(id) {
+export function nationalIdProblem(id) {
   if (!/^\d{10}$/.test(id)) return 'it needs 10 digits';
   if (isRepeated(id)) return 'all digits are the same';
   const remainder = [...id.slice(0, 9)].reduce((sum, digit, i) => sum + digit * (10 - i), 0) % 11;
@@ -21,7 +21,7 @@ function nationalIdProblem(id) {
   if (Number(id[9]) !== expected) return WRONG;
 }
 
-function cardProblem(card) {
+export function cardProblem(card) {
   if (!/^\d{13,19}$/.test(card)) return 'it needs 13 to 19 digits, or 16 for an Iranian card';
   if (isRepeated(card)) return 'all digits are the same';
   const sum = [...card].reverse().reduce((total, digit, i) => {
@@ -31,7 +31,7 @@ function cardProblem(card) {
   if (sum % 10) return WRONG;
 }
 
-function ibanProblem(iban) {
+export function ibanProblem(iban) {
   if (!/^[A-Z]{2}\d{2}[A-Z\d]{11,30}$/.test(iban)) return 'it needs two letters, two digits and the account, like IR82…';
   if (iban.startsWith('IR') && !/^IR\d{24}$/.test(iban)) return 'an Iranian IBAN is IR and 24 digits';
   const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, letter => letter.charCodeAt(0) - 55);

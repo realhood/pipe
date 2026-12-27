@@ -1,10 +1,10 @@
 import { eachLine } from './text.js';
 
-const words = text => text
+export const words = text => text
   .replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, '$1 $2')
   .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
   .toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-const capital = word => word.replace(/^./u, c => c.toUpperCase());
+export const capital = word => word.replace(/^./u, c => c.toUpperCase());
 const joined = (separator, change = word => word) => eachLine(line => words(line).map(change).join(separator));
 
 export default [

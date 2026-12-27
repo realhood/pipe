@@ -1,3 +1,4 @@
+import { subtitlesToText } from './subtitles.js';
 import { eachLine } from './text.js';
 
 const HIDDEN = /[\u00a0\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
@@ -27,4 +28,5 @@ export default [
   { id: 'straight-quotes', about: 'Curly quotes to plain ones', run: straightQuotes },
   { id: 'remove-accents', about: 'Café to Cafe', run: removeAccents },
   { id: 'slugify', about: 'Turn a title into the end of a link, like my-first-post', run: slugify },
+  { id: 'subtitles-to-text', about: 'SRT or VTT subtitles to plain text', run: subtitlesToText, looks: /^\s*(\d+:)?\d{1,2}:\d{2}[.,]\d{1,3}\s*-->/m },
 ];

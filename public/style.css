@@ -52,7 +52,7 @@ header a:hover { color: var(--blue); }
 header .home { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
 header a.primary { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 16px; color: #fff; }
 
-main { display: grid; grid-template: "intro intro intro" "command command command" "from pipe to" "index index index" "privacy privacy privacy" / 1fr 148px 1fr; padding: 28px var(--gutter) 88px; }
+main { display: grid; grid-template: "intro intro intro" "command command command" "from pipe to" "note note note" "index index index" "privacy privacy privacy" / 1fr 148px 1fr; padding: 28px var(--gutter) 88px; }
 
 .intro { grid-area: intro; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 48px; }
 h1 { position: relative; font-size: clamp(48px, 5vw, 72px); }
@@ -122,6 +122,12 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
 
 /* All tools */
 .index { grid-area: index; padding-top: 16px; }
+#note { grid-area: note; color: var(--body); }
+#note:not(:empty) { margin-top: 14px; padding: 8px 14px; border-left: 3px solid var(--blue); background: var(--card); }
+/* One line of fixed height, so the list below never jumps under the pointer. */
+#recent { display: flex; align-items: center; gap: 6px; height: 30px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; color: var(--quiet); }
+#recent button { flex: none; min-height: 28px; padding: 0 9px; box-shadow: none; background: var(--hover); font: 400 13px/1.2 var(--mono); }
+#recent button:focus-visible { outline-offset: -2px; }
 #about { margin-bottom: 14px; color: var(--quiet); }
 #list { columns: 7 160px; column-gap: 10px; }
 #list section { break-inside: avoid; padding-bottom: 16px; }
@@ -141,11 +147,13 @@ textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padd
 
 @media (max-width: 760px) {
   header { position: static; gap: 14px; white-space: nowrap; }
-  main { grid-template: "intro" "from" "command" "to" "index" "privacy" / 1fr; padding-top: 24px; }
+  main { grid-template: "intro" "from" "command" "to" "note" "index" "privacy" / 1fr; padding-top: 24px; }
   #pipe { display: none; }
   .command { margin-block: 14px 4px; }
   textarea { height: 130px; font-size: 16px; } /* iPhones zoom in on fields with smaller text */
   button { min-height: 40px; }
+  #recent { height: 44px; }
+  #recent button { flex: none; min-height: 40px; }
   #list { columns: 2; column-gap: 8px; }
   #list li button { min-height: 40px; overflow-wrap: anywhere; }
   .privacy { grid-template-columns: 1fr; scroll-margin-top: 240px; }

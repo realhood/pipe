@@ -36,7 +36,7 @@ function linkToJson(text) {
 
 export default [
   { id: 'extract-links', about: 'List every web link in the text', run: extract(LINK, 'links') },
-  { id: 'extract-emails', about: 'List every email address in the text', run: extract(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, 'email addresses') },
+  { id: 'extract-emails', about: 'List every email address in the text', run: extract(/(?<![\w.+-])[\w.+-]+@[\w-]+(\.[\w-]+)+/g, 'email addresses') },
   { id: 'clean-links', about: 'Remove tracking such as utm_source and fbclid from links', run: cleanLinks, looks: /[?&](utm_|fbclid|gclid|gbraid|wbraid|dclid|msclkid|yclid|igshid|mc_|_hs)/i },
   { id: 'link-to-json', about: 'Split a link into its parts', run: linkToJson, looks: /^\s*https?:\/\/\S+\?\S+\s*$/ },
 ];

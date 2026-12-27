@@ -1,7 +1,5 @@
 import { formatCsv } from './csv.js';
-import { parseJson } from './json.js';
-
-const isObject = value => value !== null && typeof value === 'object' && !JSON.isRawJSON?.(value);
+import { isObject, parseJson } from './json.js';
 
 function sortKeys(value) {
   if (Array.isArray(value)) return value.map(sortKeys);
