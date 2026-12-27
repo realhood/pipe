@@ -32,7 +32,7 @@ function route(width, height, valves) {
   return { points, curves, start: `M0 ${EDGE}` };
 }
 
-export function createPipe(button) {
+export function createPipe(button, { onPause }) {
   const svg = button.querySelector('svg');
   const stillness = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = stillness.matches;
@@ -120,6 +120,7 @@ export function createPipe(button) {
 
   button.addEventListener('click', () => {
     paused = !paused;
+    onPause(paused);
     labelButton();
     run();
   });

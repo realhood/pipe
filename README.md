@@ -49,6 +49,7 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | `public/js/pipeline.js` | Runs steps, reads links, suggests and searches |
 | `public/js/app.js` | Connects the page to the pipeline |
 | `public/js/pipe.js` | Draws the live pipe between the boxes |
+| `public/js/logo.js` | The logo, one pipe that carries your text |
 | `public/js/reorder.js` | Lets you drag steps into another order |
 | `public/js/recent.js` | Remembers the last tools you used |
 | `public/js/theme.js` | Dark by default, light on request |

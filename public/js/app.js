@@ -1,3 +1,4 @@
+import { createLogo } from './logo.js';
 import { createPipe } from './pipe.js';
 import { makeReorderable } from './reorder.js';
 import { recentTools, rememberTool } from './recent.js';
@@ -8,7 +9,8 @@ const $ = id => document.getElementById(id);
 const input = $('input');
 const output = $('output');
 const searchBox = $('search');
-const pipe = createPipe($('pipe'));
+const logo = createLogo($('logo'));
+const pipe = createPipe($('pipe'), { onPause: logo.setPaused });
 let steps = stepsFromHash(location.hash);
 
 function make(tag, text, className = '') {
@@ -100,7 +102,7 @@ async function update() {
   if (thisUpdate !== latestUpdate) return; // a newer edit is already being worked on
 
   [...$('steps').children].forEach((item, i) => item.classList.toggle('failed', i === result.failed));
-  $('logo').classList.toggle('failed', result.failed !== undefined);
+  logo.show(input.value, result.text ?? '');
   drawNotices(result.notices);
   pipe.show({ stages: result.stages, steps, failed: result.failed });
   output.value = result.text ?? '';
