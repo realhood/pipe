@@ -46,11 +46,11 @@ a { color: inherit; text-underline-offset: 4px; }
 ::selection { background: rgb(2 71 254 / .35); }
 
 /* Buttons */
-button, .primary { min-height: 32px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 13px/1.2 var(--sans); cursor: pointer; }
+button, .primary { min-height: 32px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 13px/1.2 var(--sans); cursor: pointer; transition: background-color .12s, opacity .15s, visibility .15s; }
 button:hover { background: var(--hover); }
 .primary { background: var(--fill); box-shadow: none; color: #fff; }
 .primary:hover { background: var(--fill-hover); }
-button:disabled { visibility: hidden; }
+button:disabled { opacity: 0; visibility: hidden; }
 :is(a, button):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 24px; min-height: 53px; padding-inline: var(--gutter); border-bottom: 1px solid var(--hairline); background: color-mix(in srgb, var(--paper) 85%, transparent); backdrop-filter: blur(12px); font-size: 13px; }
@@ -59,7 +59,7 @@ header a:hover { color: var(--blue); }
 header .home { margin-right: auto; color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
 header a.primary { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 16px; color: #fff; }
 
-main { display: grid; grid-template: "intro intro intro" "command command command" "from pipe to" "compare compare compare" "note note note" "index index index" "privacy privacy privacy" / 1fr 148px 1fr; padding: 20px var(--gutter) 88px; }
+main { display: grid; grid-template: "intro intro intro" "command command command" "from . to" "from pipe to" "from . to" "compare compare compare" "note note note" "index index index" "privacy privacy privacy" / 1fr 148px 1fr; padding: 20px var(--gutter) 88px; }
 
 .intro { grid-area: intro; display: flex; flex-wrap: wrap; align-items: end; gap: 20px 48px; }
 /* The logo, drawn by logo.js. Its last pipe ends exactly on the command line below. */
@@ -87,6 +87,7 @@ main { display: grid; grid-template: "intro intro intro" "command command comman
   margin: -5px;
   border: 1px solid var(--blue);
   opacity: 0;
+  transition: opacity .15s;
   pointer-events: none;
 }
 .pane::after { grid-area: 2 / 1; }
@@ -139,26 +140,26 @@ main { display: grid; grid-template: "intro intro intro" "command command comman
 #settings :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
 /* Text and result */
-.pane { display: grid; grid-template-rows: auto 1fr auto; }
-.pane .info { min-height: 32px; }
-main:has(.pane .info:not([hidden])) #pipe { margin-bottom: 32px; }
+/* Buttons, box and foot of both sides share the same three rows, so the boxes always line up. */
+.pane { display: grid; grid-template-rows: auto auto auto; grid-template-rows: subgrid; }
 .from { grid-area: from; }
 .to { grid-area: to; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 42px; font: 400 13px/1.5 var(--mono); }
-.bar label { font-weight: 700; }
-#suggestions, #count { margin-right: auto; color: var(--quiet); }
-#suggestions button { min-height: 28px; margin-left: 4px; color: var(--blue); font: 400 13px/1.2 var(--mono); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-bottom: 8px; font: 400 13px/1.5 var(--mono); }
+.bar label { margin-right: auto; font-weight: 700; }
+.foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px 12px; min-height: 38px; padding-top: 8px; color: var(--quiet); font: 400 13px/1.6 var(--mono); }
+#suggestions:empty { display: none; }
+#suggestions button { min-height: 26px; margin-left: 4px; color: var(--blue); font: 400 13px/1.2 var(--mono); }
 textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 3px; outline: 0; background: var(--card); color: inherit; font: 400 14px/1.6 var(--mono); resize: vertical; }
 /* Large texts: what is shown, and what is going on */
-.info button { min-height: 26px; }
-.info { padding: 6px 0 0; color: var(--quiet); font-size: 13px; }
+.info { color: var(--quiet); font: 400 13px/1.6 var(--sans); }
+.info button, .foot > button { flex: none; min-height: 26px; }
 textarea.dropping { outline: 2px dashed var(--blue); outline-offset: 3px; }
 #working { grid-area: 2 / 1; align-self: end; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 1px; padding: 8px 12px; border-top: 1px solid var(--hairline); background: var(--card); font-size: 13px; }
 #error { grid-area: 2 / 1; align-self: start; padding: 13px 15px; color: var(--error); font: 400 14px/1.6 var(--mono); overflow-wrap: anywhere; }
 #error:empty { padding: 0; }
 
 /* The live pipe between the boxes, drawn by pipe.js */
-#pipe { grid-area: pipe; position: relative; min-height: 0; margin-top: 42px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+#pipe { grid-area: pipe; position: relative; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 #pipe svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #pipe path { fill: none; }
 #pipe .wall { stroke: var(--ink); stroke-width: calc(24px * var(--scale)); }
@@ -199,7 +200,7 @@ textarea.dropping { outline: 2px dashed var(--blue); outline-offset: 3px; }
 /* All tools */
 .index { grid-area: index; padding-top: 16px; }
 /* Always as high as one line, so the list below rarely moves. */
-#notices { grid-area: note; display: grid; align-content: start; gap: 6px; min-height: 28px; margin-top: 14px; color: var(--body); }
+#notices { grid-area: note; display: grid; align-content: start; gap: 6px; min-height: 28px; margin-top: 6px; color: var(--body); }
 #notices li { padding-left: 12px; border-left: 3px solid var(--blue); overflow-wrap: anywhere; }
 #notices b { font: 500 13px var(--mono); color: var(--ink); }
 #notices button { min-height: 26px; margin-left: 4px; color: var(--blue); }
@@ -238,7 +239,7 @@ textarea.dropping { outline: 2px dashed var(--blue); outline-offset: 3px; }
   #logo { height: auto; width: min(100%, 330px); }
   .command { margin-block: 14px 4px; }
   textarea { height: 130px; font-size: 16px; } /* iPhones zoom in on fields with smaller text */
-  button, #steps button { min-height: 40px; }
+  button, .primary, #steps button { min-height: 40px; }
   #recent { height: 44px; }
   #recent button { flex: none; min-height: 40px; }
   #list { columns: 2; column-gap: 8px; }
@@ -257,6 +258,7 @@ textarea.dropping { outline: 2px dashed var(--blue); outline-offset: 3px; }
   #compare tbody th { padding: 0 6px; }
   #compare .same > :nth-child(n+3), #compare th:empty, #compare .none { display: none; }
   main:has(#compare:not([hidden])) .to { position: static; }
+  .pane { grid-template-rows: auto auto auto; }
   /* The result stays in view while you scroll through the tools. */
   .to { position: sticky; top: 0; z-index: 1; margin-inline: -8px; padding: 0 8px 10px; border-bottom: 1px solid var(--line); background: var(--paper); }
 }

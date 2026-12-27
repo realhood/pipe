@@ -1,6 +1,6 @@
 // Made by `npm run offline-files`. Do not edit.
 self.OFFLINE = {
-  "version": "5ea32cc26d76",
+  "version": "93629a2c8234",
   "files": [
     "icon.svg",
     "icons/192.png",

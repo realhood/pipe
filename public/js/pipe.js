@@ -153,13 +153,18 @@ export function createPipe(button, { onPause }) {
     // `stages` holds the beginning of the text before the first step and after each step that worked.
     // With `still`, for large texts, nothing moves.
     show(next) {
+      // While somebody types, only the letters change. Drawing the pipe again would make it flicker.
+      const isSame = String(next.steps) === String(flow.steps) && next.failed === flow.failed && next.still === flow.still;
       flow = next;
       characters = flow.stages.map(text => {
         const found = [...text.slice(0, 400)].filter(c => VISIBLE.test(c));
         return found.length ? found : ['·'];
       });
-      rebuild();
-      run();
+      if (isSame && line) place();
+      else {
+        rebuild();
+        run();
+      }
     },
   };
 }

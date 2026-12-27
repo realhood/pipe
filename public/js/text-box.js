@@ -36,7 +36,7 @@ export function createTextBox(area, info, onInput) {
       area.value = box.isLarge ? beginning() : text;
       area.readOnly = alwaysReadOnly || box.isLarge;
       area.scrollTop = 0;
-      info.textContent = box.isLarge ? `Showing the first ${SHOWN.toLocaleString('en')} of ${text.length.toLocaleString('en')} characters. The rest is here too.` : '';
+      info.textContent = box.isLarge ? alwaysReadOnly ? 'Only the start is shown.' : `Only the start of ${text.length.toLocaleString('en')} characters is shown.` : '';
       if (box.isLarge && !alwaysReadOnly) info.append(' ', remove);
       info.hidden = !box.isLarge;
     },
