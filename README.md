@@ -41,6 +41,7 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | `public/js/tools/` | The tools, one file per group |
 | `public/js/pipeline.js` | Runs steps, reads links, suggests and searches |
 | `public/js/app.js` | Everything that touches the page |
+| `public/js/theme.js` | Dark by default, light on request |
 | `test/` | Tests for the tools and the pipeline |
 
 ## License
