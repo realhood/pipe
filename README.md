@@ -18,6 +18,7 @@ Everything runs in the browser. No text is uploaded, and the page's Content Secu
 - **Chain tools.** Each one works on the result of the one before.
 - **Change the order.** Drag a step, or use the arrow keys, and the result follows at once.
 - **Set it up your way.** Find and replace, regex, split, join and filter have settings, and a regex that never ends is stopped.
+- **Compare two texts.** Both go through your steps first, so you can sort the keys of two JSON files and then see what differs.
 - **Know what happened.** Each step says what it removed or assumed, and errors say where the mistake is.
 - **Share the steps.** The link holds the steps and their settings, never the text in the boxes.
 - **Get suggestions.** Paste a JWT, Base64, JSON or a link with tracking, and the page offers the tool for it.
@@ -54,6 +55,8 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | `public/js/tools/` | The tools, one file per group |
 | `public/js/pipeline.js` | Runs steps, suggests and searches |
 | `public/js/steps.js` | What a step is, and how links store it |
+| `public/js/diff.js` | Finds the differences between two texts |
+| `public/js/compare.js` | Shows those differences |
 | `public/js/settings.js` | Draws the fields of steps with settings |
 | `public/js/regex-worker.js` | Runs a regex apart from the page, so it can be stopped |
 | `public/js/app.js` | Connects the page to the pipeline |

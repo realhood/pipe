@@ -1,3 +1,4 @@
+import { createCompare } from './compare.js';
 import { createLogo } from './logo.js';
 import { createPipe } from './pipe.js';
 import { makeReorderable } from './reorder.js';
@@ -14,7 +15,11 @@ const output = $('output');
 const searchBox = $('search');
 const logo = createLogo($('logo'), { onTurn: () => pipe.toggle() });
 const pipe = createPipe($('pipe'), { onPause: logo.setPaused });
+const compare = createCompare($('compare'), () => update());
 let steps = stepsFromHash(location.hash);
+
+// Not a step, because it needs two texts, but people look for it among the tools.
+const COMPARE = { id: 'compare-texts', about: 'See the differences between two texts, also called a diff', open: () => openCompare(true) };
 
 function make(tag, text, className = '') {
   const element = document.createElement(tag);
@@ -125,12 +130,14 @@ async function update() {
   // Without text there is nothing to run, so opening a shared link shows no error.
   const result = input.value ? await runSteps(input.value, steps) : { text: '', stages: [''], notices: [] };
   const ideas = result.text ? await suggest(result.text) : [];
+  const compared = compare.isOpen ? await prepareCompare(result) : undefined;
   if (thisUpdate !== latestUpdate) return; // a newer edit is already being worked on
 
   [...$('steps').children].forEach((item, i) => item.classList.toggle('failed', i === result.failed));
   logo.show(input.value, result.text ?? '');
   drawNotices(result.notices);
   pipe.show({ stages: result.stages, steps: steps.map(step => step.id), failed: result.failed });
+  if (compared) compare.show(compared);
   output.value = result.text ?? '';
   $('error').textContent = result.message ?? '';
   $('count').textContent = output.value && countText(output.value);
@@ -141,6 +148,27 @@ async function update() {
   );
 }
 
+// Compare
+
+async function prepareCompare(result) {
+  if (result.text === undefined) return { problem: 'Fix the failed step first.' };
+  if (!input.value) return { problem: 'Put the first text in the Text box above.' };
+  if (!compare.other) {
+    return steps.length
+      ? { left: { name: 'Text', text: input.value }, right: { name: 'Result', text: result.text } }
+      : { problem: 'Paste the second text below.' };
+  }
+  const second = await runSteps(compare.other, steps);
+  if (second.text === undefined) return { problem: `The second text fails at a step. ${second.message}` };
+  const after = steps.length ? ', after your steps' : '';
+  return { left: { name: `First text${after}`, text: result.text }, right: { name: `Second text${after}`, text: second.text } };
+}
+
+function openCompare(isOpen) {
+  $('open-compare').setAttribute('aria-expanded', isOpen);
+  compare.open(isOpen);
+}
+
 // List of tools
 
 const describe = tool => `${tool.id}: ${tool.about}`;
@@ -148,23 +176,30 @@ const showAbout = text => { $('about').textContent = text; };
 let restingAbout = '';
 
 function makeToolButton(tool, className) {
-  const button = makeButton(tool.id, () => addStep(tool.id), className);
+  const button = makeButton(tool.id, tool.open ?? (() => addStep(tool.id)), className);
   button.title = tool.about;
   for (const type of ['mouseenter', 'focus']) button.addEventListener(type, () => showAbout(describe(tool)));
   for (const type of ['mouseleave', 'blur']) button.addEventListener(type, () => showAbout(restingAbout));
   return button;
 }
 
+function findTools(typed) {
+  const words = typed.toLowerCase().split(/[\s-]+/);
+  const isCompare = words.every(word => describe(COMPARE).toLowerCase().includes(word));
+  const byName = words.every(word => COMPARE.id.includes(word));
+  return !isCompare ? search(typed) : byName ? [COMPARE, ...search(typed)] : [...search(typed), COMPARE];
+}
+
 function drawList() {
   const typed = searchBox.value.trim();
-  const found = search(typed);
+  const found = findTools(typed);
   const next = typed ? found[0] : undefined;
-  restingAbout = next ? `Enter adds ${describe(next)}`
+  restingAbout = next ? `Enter ${next.open ? 'opens' : 'adds'} ${describe(next)}`
     : typed ? 'No tool matches that. Try a shorter word.'
-    : `${found.length} tools. Pick several, then drag the steps to change their order.`;
+    : `${found.length - 1} tools. Pick several, then drag the steps to change their order.`;
   showAbout(restingAbout);
 
-  $('list').replaceChildren(...Object.entries(GROUPS).flatMap(([group, tools]) => {
+  $('list').replaceChildren(...Object.entries({ ...GROUPS, Compare: [COMPARE] }).flatMap(([group, tools]) => {
     const visible = tools.filter(tool => found.includes(tool));
     if (!visible.length) return [];
     const list = make('ul', '');
@@ -182,11 +217,12 @@ function drawList() {
 function onSearchKey(event) {
   const typed = searchBox.value.trim();
   if (event.key === 'Enter' && typed) {
-    const [tool] = search(typed);
+    const [tool] = findTools(typed);
     if (!tool) return;
     searchBox.value = '';
     drawList();
-    addStep(tool.id);
+    if (tool.open) tool.open();
+    else addStep(tool.id);
   } else if (event.key === 'Backspace' && !searchBox.value && steps.length) {
     setSteps(steps.slice(0, -1));
   }
@@ -222,6 +258,11 @@ async function copy(text, done) {
 input.addEventListener('input', update);
 searchBox.addEventListener('input', drawList);
 searchBox.addEventListener('keydown', onSearchKey);
+$('open-compare').addEventListener('click', () => openCompare(!compare.isOpen));
+$('close-compare').addEventListener('click', () => {
+  openCompare(false);
+  $('open-compare').focus();
+});
 $('clear').addEventListener('click', () => setSteps([]));
 $('link').addEventListener('click', () => copy(new URL(stepsToHash(steps), location.href).href, 'Link copied. It holds the steps and their settings, not your text.'));
 $('copy').addEventListener('click', () => copy(output.value, 'Result copied.'));

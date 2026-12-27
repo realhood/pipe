@@ -72,7 +72,7 @@
   </section>
 
   <section class="pane from">
-    <div class="bar"><label for="input">Text</label> <span id="suggestions"></span></div>
+    <div class="bar"><label for="input">Text</label> <span id="suggestions"></span> <button id="open-compare" type="button" aria-expanded="false" aria-controls="compare">Compare</button></div>
     <textarea id="input" dir="auto" spellcheck="false" autocomplete="off" placeholder="Paste something here"></textarea>
   </section>
 
@@ -82,6 +82,23 @@
     <div class="bar"><label for="output">Result</label> <span id="count"></span> <button id="copy" class="primary" type="button">Copy</button> <button id="reuse" type="button">Use as text</button></div>
     <textarea id="output" dir="auto" readonly spellcheck="false"></textarea>
     <p id="error" role="alert"></p>
+  </section>
+
+  <section id="compare" aria-label="Compare two texts" hidden>
+    <div class="bar"><label for="other">Compare with</label> <button id="close-compare" type="button">Close</button></div>
+    <textarea id="other" name="other" dir="auto" spellcheck="false" autocomplete="off" placeholder="Paste the second text. It goes through the same steps. Leave this empty to see what your steps changed."></textarea>
+    <div class="options">
+      <label><input name="ignoreCase" type="checkbox"> Ignore capitals</label>
+      <label><input name="ignoreSpaces" type="checkbox"> Ignore spaces</label>
+    </div>
+    <p class="message" role="status"></p>
+    <div class="scroll">
+      <table>
+        <colgroup><col class="numbers"><col><col class="numbers"><col></colgroup>
+        <thead><tr><th colspan="2" scope="col"></th><th colspan="2" scope="col"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </section>
 
   <ul id="notices" aria-label="What each step did" aria-live="polite"></ul>
