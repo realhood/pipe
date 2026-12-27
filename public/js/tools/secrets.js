@@ -27,11 +27,12 @@ const KINDS = [
 
 export function hideSecrets(text) {
   const labels = new Map();
+  const counts = {};
   const labelFor = (label, value) => {
     const key = `${label} ${value}`;
     if (!labels.has(key)) {
-      const count = [...labels.keys()].filter(other => other.startsWith(`${label} `)).length;
-      labels.set(key, `[${label}_${count + 1}]`);
+      counts[label] = (counts[label] ?? 0) + 1;
+      labels.set(key, `[${label}_${counts[label]}]`);
     }
     return labels.get(key);
   };
@@ -48,7 +49,9 @@ export function hideSecrets(text) {
 // Counts what was hidden, by kind.
 export function tellHidden(_, output) {
   const labels = [...new Set(output.match(/\[[A-Z_]+_\d+\]/g))].map(label => label.slice(1).replace(/_\d+\]$/, '').toLowerCase().replaceAll('_', ' '));
-  const kinds = [...new Set(labels)].map(kind => `${labels.filter(other => other === kind).length} × ${kind}`);
+  const counts = new Map();
+  for (const kind of labels) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  const kinds = Array.from(counts, ([kind, number]) => `${number} × ${kind}`);
   return `${kinds.length ? `Hidden: ${kinds.join(', ')}.` : 'Nothing was recognised.'} It finds common patterns only, not names or street addresses, so read the result before you share it.`;
 }
 

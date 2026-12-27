@@ -139,7 +139,9 @@ main { display: grid; grid-template: "intro intro intro" "command command comman
 #settings :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
 /* Text and result */
-.pane { display: grid; grid-template-rows: auto 1fr; }
+.pane { display: grid; grid-template-rows: auto 1fr auto; }
+.pane .info { min-height: 32px; }
+main:has(.pane .info:not([hidden])) #pipe { margin-bottom: 32px; }
 .from { grid-area: from; }
 .to { grid-area: to; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 42px; font: 400 13px/1.5 var(--mono); }
@@ -147,6 +149,11 @@ main { display: grid; grid-template: "intro intro intro" "command command comman
 #suggestions, #count { margin-right: auto; color: var(--quiet); }
 #suggestions button { min-height: 28px; margin-left: 4px; color: var(--blue); font: 400 13px/1.2 var(--mono); }
 textarea { grid-area: 2 / 1; width: 100%; height: 156px; min-height: 120px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 3px; outline: 0; background: var(--card); color: inherit; font: 400 14px/1.6 var(--mono); resize: vertical; }
+/* Large texts: what is shown, and what is going on */
+.info button { min-height: 26px; }
+.info { padding: 6px 0 0; color: var(--quiet); font-size: 13px; }
+textarea.dropping { outline: 2px dashed var(--blue); outline-offset: 3px; }
+#working { grid-area: 2 / 1; align-self: end; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 1px; padding: 8px 12px; border-top: 1px solid var(--hairline); background: var(--card); font-size: 13px; }
 #error { grid-area: 2 / 1; align-self: start; padding: 13px 15px; color: var(--error); font: 400 14px/1.6 var(--mono); overflow-wrap: anywhere; }
 #error:empty { padding: 0; }
 

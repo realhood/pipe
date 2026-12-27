@@ -62,6 +62,7 @@ export function createLogo(svg, { onTurn }) {
   let before = IDLE, after = IDLE;
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let open = paused ? 0 : 1; // how far the valve is open
+  let still = false; // large texts get a picture that does not move
   let travelled = 0, lastTime, frame;
 
   const pick = (text, number) => text[((number % text.length) + text.length) % text.length];
@@ -93,23 +94,27 @@ export function createLogo(svg, { onTurn }) {
     open = Math.min(1, Math.max(0, open + (paused ? -1 : 1) * seconds / TURN_TIME));
     travelled += SPEED * smooth(open) * seconds;
     step();
-    frame = open || !paused ? requestAnimationFrame(tick) : undefined;
+    frame = !still && (open || !paused) ? requestAnimationFrame(tick) : undefined;
   }
 
   function run() {
     cancelAnimationFrame(frame);
     lastTime = undefined;
     step();
-    if (open || !paused) frame = requestAnimationFrame(tick);
+    if (!still && (open || !paused)) frame = requestAnimationFrame(tick);
   }
 
   svg.querySelector('.valve').addEventListener('click', onTurn);
   run();
   return {
-    show(input, result) {
+    show(input, result, isStill = false) {
+      if (still !== isStill) {
+        still = isStill;
+        run();
+      }
       before = characters(input) ?? IDLE;
       after = characters(result) ?? before;
-      if (paused) step();
+      if (paused || still) step();
     },
     setPaused(value) {
       paused = value;

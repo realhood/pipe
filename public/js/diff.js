@@ -1,3 +1,5 @@
+import { count } from './tools/text.js';
+
 // Compares two texts: first line by line, then word by word inside lines that changed a little.
 
 // shortcut: texts with more than 2,000 separate edits are no longer compared exactly in the middle,
@@ -134,9 +136,24 @@ export function foldSame(rows, around = 3) {
     while (end < rows.length && rows[end].type === 'same') end++;
     const from = i ? i + around : 0;
     const to = end < rows.length ? end - around : end;
-    if (to - from < 4) result.push(...rows.slice(i, end));
-    else result.push(...rows.slice(i, from), { type: 'fold', rows: rows.slice(from, to) }, ...rows.slice(to, end));
+    if (to - from < 4) for (const row of rows.slice(i, end)) result.push(row);
+    else {
+      for (const row of rows.slice(i, from)) result.push(row);
+      result.push({ type: 'fold', rows: rows.slice(from, to) });
+      for (const row of rows.slice(to, end)) result.push(row);
+    }
     i = end;
   }
   return result;
+}
+
+// Says in one sentence what the rows show.
+export function summarize(rows, isEqual, ignoring) {
+  if (isEqual) return 'The two texts are exactly the same.';
+  const changed = rows.filter(row => row.type === 'changed');
+  if (!changed.length) return ignoring ? 'No differences, apart from what you chose to ignore.' : 'The words are the same. Only the kind of line breaks differs (Windows or Unix).';
+  const edited = changed.filter(row => row.left && row.right).length;
+  const gone = changed.filter(row => !row.right).length;
+  const added = changed.filter(row => !row.left).length;
+  return [edited && `${count(edited, 'line')} changed`, gone && `${count(gone, 'line')} removed`, added && `${count(added, 'line')} added`].filter(Boolean).join(', ') + '.';
 }

@@ -67,7 +67,7 @@ const CASES = {
   'url-encode': { works: [['a b&é', 'a%20b%26%C3%A9']], fails: [['\ud800', /broken emoji/]] },
   'url-decode': { works: [['a%20b%26%C3%A9', 'a b&é']], fails: [['100%', /a real % is written %25/], ['%zz', /“%zz” is not a code/], ['%ff', /do not form a letter/]], tells: [['a+b', /means a space/]] },
   'html-escape': { works: [['<a href="x">', '&lt;a href=&quot;x&quot;&gt;']] },
-  'html-unescape': { browser: true }, // Node has no HTML parser
+  'html-unescape': { works: [['&lt;b&gt; &copy; &nbsp;&#1587;&#x1F600; &amp;lt; &bogus; &notin;', '<b> © \u00a0س😀 &lt; &bogus; ∉'], ['&#0;&#128;&#xD800;&#99999999;', '\ufffd€\ufffd\ufffd']] },
   'hex-encode': { works: [['hi', '68 69']] },
   'hex-decode': { works: [['68 69', 'hi'], ['0x68,0x69', 'hi'], ['\\x68\\x69', 'hi']], fails: [['6z', /“z” does not belong/], ['686', /3 digits in total/]] },
   'binary-encode': { works: [['a', '01100001']] },
@@ -129,9 +129,9 @@ const CASES = {
   'link-to-json': { works: [['https://a.com/b?q=1', '{\n  "protocol": "https",\n  "host": "a.com",\n  "path": "/b",\n  "query": {\n    "q": "1"\n  }\n}']], fails: [['a.com', /Add https:\/\//], ['localhost:3000/x', /Add https:\/\//], ['https://a.com https://b.com', /there are 2/], ['see https://a.com', /only the link/]] },
 
   'json-format': {
-    works: [['{"a":[1]}', '{\n  "a": [\n    1\n  ]\n}'], ['\ufeff1', '1']],
+    works: [['{"a":[1]}', '{\n  "a": [\n    1\n  ]\n}'], ['\ufeff1', '1'], ['{"a":"\\u00e9","a":1E5,"b":{},"c":[ ]}', '{\n  "a": "\\u00e9",\n  "a": 1E5,\n  "b": {},\n  "c": []\n}']],
     fails: [['{"a":1,}', /column 7: Remove this comma/], ['{\n "a": 1\n "b": 2}', /Line 3, column 2: A comma is missing/], ['{"a":1}\n{"b":2}', /use lines-to-json/], ['{"a":None}', /is Python/], ['{“a”:1}', /straight-quotes/], ['{"a":1 // x\n}', /A comma is missing|comments/], ['[1}', /should be \]/]],
-    tells: [['{"a":1,"a":2}', /"a" appears more than once.*Only the last/]],
+    tells: [['{"a":1,"a":2}', /"a" appears more than once.*use only the last/]],
   },
   'json-minify': { works: [['{ "a": 1 }', '{"a":1}']], fails: [['x', /double quotes/]] },
   'json-sort-keys': { works: [['{"b":1,"a":2}', '{\n  "a": 2,\n  "b": 1\n}']] },
@@ -205,7 +205,7 @@ const CASES = {
 const matches = (actual, expected) => expected instanceof RegExp ? assert.match(actual, expected) : assert.deepEqual(actual, expected);
 
 for (const [id, { works = [], fails = [], tells = [] }] of Object.entries(CASES)) {
-  test(id, { skip: CASES[id].browser && 'needs a browser' }, async () => {
+  test(id, async () => {
     for (const [input, output, values] of works) matches((await runSteps(input, [createStep(id, values)])).text, output);
     for (const [input, message, values] of fails) {
       const result = await runSteps(input, [createStep(id, values)]);
@@ -227,10 +227,19 @@ test('every tool has a test, a description and a place in the list', () => {
   }
 });
 
+test('looking for suggestions is fast on any large text', () => {
+  const units = ['row 12345\n', 'a,b;c\t"d"\n', '{"a":1},', '<b>x</b>', 'key: value\n', '- x\n', 'a = 1 ', '# \n', '**a ', '1 * ', 'x', ' ', '\n', '%20', '[a', '0101 ', '&amp', 'eyJ.', '`', '2026-12-27 '];
+  for (const tool of TOOLS.values()) for (const unit of units) {
+    const text = unit.repeat(Math.ceil(200_000 / unit.length));
+    const start = performance.now();
+    tool.looks?.test(text);
+    assert.ok(performance.now() - start < 150, `${tool.id} takes ${Math.round(performance.now() - start)}ms on ${JSON.stringify(unit)}`);
+  }
+});
+
 test('no tool crashes, hangs or floods the page with an error', async () => {
   const awkward = ['', ' ', '\n', '\r\n', '0', '-', '"', '{', '[]', `{"a": "${'x'.repeat(5000)}`, `{"a": "${'x'.repeat(5000)}\n"}`, `"${'\\n'.repeat(5000)}`, '\ufeff', '\u0000', '👩‍👧', 'a'.repeat(100_000), '1'.repeat(50_000), '['.repeat(30_000), '*a '.repeat(15_000), 'a,b\n'.repeat(20_000)];
   for (const tool of TOOLS.values()) for (const input of awkward) {
-    if (tool.id === 'html-unescape') continue;
     const start = performance.now();
     const result = await runSteps(input, [createStep(tool.id)]);
     const name = `${tool.id} with ${JSON.stringify(input.slice(0, 12))}`;

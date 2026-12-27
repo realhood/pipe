@@ -4,7 +4,7 @@ import { runSteps, search, suggest } from '../public/js/pipeline.js';
 import { createStep } from '../public/js/steps.js';
 import { GROUPS, TOOLS } from '../public/js/tools/index.js';
 
-const run = (id, text) => TOOLS.get(id).run(text);
+const run = (id, text) => { const result = TOOLS.get(id).run(text); return result.text ?? result; };
 const fails = (id, text) => assert.throws(() => run(id, text), Error, `${id} should reject ${text}`);
 const suggested = async text => (await suggest(text)).map(tool => tool.id);
 const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2ln';

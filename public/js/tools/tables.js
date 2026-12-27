@@ -15,7 +15,7 @@ function csvToJson(text) {
 function csvToMarkdown(text) {
   const rows = parseCsv(text);
   if (!rows.length) return '';
-  const width = Math.max(...rows.map(row => row.length));
+  const width = rows.reduce((most, row) => Math.max(most, row.length), 0);
   const cell = value => value.replaceAll('|', '\\|').replace(/\r?\n/g, '<br>');
   const line = cells => `| ${cells.join(' | ')} |`;
   const [header, ...body] = rows.map(row => line(Array.from({ length: width }, (_, i) => cell(row[i] ?? ''))));

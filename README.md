@@ -20,6 +20,7 @@ Everything runs in the browser. No text is uploaded, and the page's Content Secu
 - **Set it up your way.** Find and replace, regex, split, join and filter have settings, and a regex that never ends is stopped.
 - **Compare two texts.** Both go through your steps first, so you can sort the keys of two JSON files and then see what differs.
 - **Save your steps.** Give them a name, and they wait among the tools in your browser.
+- **Large files.** Open or drop files of up to 500 MB. See [the measurements](#large-files).
 - **Works without internet.** Open the page once and it opens offline too. You can also install it as an app.
 - **Know what happened.** Each step says what it removed or assumed, and errors say where the mistake is.
 - **Share the steps.** The link holds the steps and their settings, never the text in the boxes.
@@ -29,6 +30,24 @@ Everything runs in the browser. No text is uploaded, and the page's Content Secu
 - **YAML, TOML and XML.** Convert to and from JSON, tidy them, and see where a mistake is.
 - **Code.** Turn sample JSON into TypeScript or JSON Schema, a curl command into `fetch`, and a cron time into words.
 - **Persian text.** Fix text typed with the wrong keyboard, convert dates between the Gregorian and Persian calendars, and write numbers in words.
+
+## Large files
+
+The tools run in a worker, so the page stays usable while they work, and there is a Stop button. The boxes show the first 200,000 characters. The tools, Copy and Download always use the complete text, down to its line breaks.
+
+Measured in Chrome on a Mac with 24 GB of memory, from dropping the file to seeing the result:
+
+| Tool | File | Time |
+| --- | --- | --- |
+| `json-to-csv` | 5 MB | 0.8 s |
+| `uppercase` | 194 MB | 2 s |
+| `json-format` | 200 MB | 10 s |
+| `csv-to-json` | 200 MB | 9 s |
+| `xml-format` | 150 MB | 8 s |
+| `yaml-to-json` | 60 MB | 11 s |
+| `sha-256` | 400 MB | 5 s |
+
+A browser cannot hold a text above about 530 million characters, so a tool that makes its text much longer reaches that limit sooner and says so. Computers and phones with less memory manage less.
 
 ## Run it
 
@@ -65,6 +84,10 @@ The page, the search and the links pick it up on their own. `public/js/tools/ind
 | `public/js/settings.js` | Draws the fields of steps with settings |
 | `public/js/regex-worker.js` | Runs a regex apart from the page, so it can be stopped |
 | `public/js/app.js` | Connects the page to the pipeline |
+| `public/js/job.js` | What runs in the worker: steps, counts, comparing |
+| `public/js/runner.js` | Starts and stops that worker |
+| `public/js/text-box.js` | A box that holds more text than it shows |
+| `public/js/files.js` | Opens and saves files |
 | `public/js/pipe.js` | Draws the live pipe between the boxes |
 | `public/js/logo.js` | The logo, one pipe that carries your text |
 | `public/js/reorder.js` | Lets you drag steps into another order |

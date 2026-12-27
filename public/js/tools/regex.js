@@ -4,7 +4,8 @@
 import { runRegexNow } from './regex-engine.js';
 import { count, readEscapes } from './text.js';
 
-const LIMIT = 1500; // milliseconds
+// Milliseconds before a pattern is stopped. Honest patterns need more time on a large text.
+const limitFor = text => 1500 + text.length / 1000;
 
 let worker, ready, cancel;
 
@@ -40,7 +41,7 @@ async function runRegex(request) {
       timer = setTimeout(() => {
         stopWorker();
         finish(reject, new Error('This pattern takes too long on this text, so it was stopped. Nested repeats such as (a+)+ are the usual cause.'));
-      }, LIMIT);
+      }, limitFor(request.text));
       current.postMessage(request);
     }, error => { stopWorker(); finish(reject, error); });
   });

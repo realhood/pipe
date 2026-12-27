@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { search } from '../public/js/pipeline.js';
 import { TOOLS } from '../public/js/tools/index.js';
 
-const run = (id, text) => TOOLS.get(id).run(text);
+const run = (id, text) => { const result = TOOLS.get(id).run(text); return result.text ?? result; };
 const fails = (id, text) => assert.throws(() => run(id, text), Error, `${id} should reject ${text}`);
 
 test('curl-to-fetch sends what curl sends', async () => {

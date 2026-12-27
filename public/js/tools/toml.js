@@ -57,6 +57,6 @@ async function jsonToToml(text) {
 }
 
 export default [
-  { id: 'toml-to-json', about: 'TOML to JSON', run: tomlToJson, looks: /^(?=[^]*^[ \t]*[\w"-]+[ \t]*=[ \t]*\S)\s*(?:#[^\n]*\n\s*)*(?:\[\[?[\w."' -]+\]\]?|[\w-]+[ \t]*=)/m },
+  { id: 'toml-to-json', about: 'TOML to JSON', run: tomlToJson, looks: /^\s*(?:#[^\n]*\n\s*)*(?:\[\[?[\w."' -]+\]\]?[ \t]*\r?\n|[\w-]+[ \t]*=[ \t]*\S)/ },
   { id: 'json-to-toml', about: 'JSON to TOML', run: jsonToToml },
 ];

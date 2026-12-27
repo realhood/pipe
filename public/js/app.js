@@ -1,22 +1,24 @@
 import { createCompare } from './compare.js';
+import { acceptDrops, nameForResult, readFile, saveFile } from './files.js';
 import { createLogo } from './logo.js';
 import { createPipe } from './pipe.js';
 import { makeReorderable } from './reorder.js';
 import { recentTools, rememberTool } from './recent.js';
-import { runSteps, search, suggest } from './pipeline.js';
+import { search } from './pipeline.js';
+import { startJob, stopJob, warmUp } from './runner.js';
 import { isSaved, removePipeline, savedPipelines, savePipeline } from './saved.js';
 import { drawSettings } from './settings.js';
 import { createStep, stepsFromHash, stepsToHash } from './steps.js';
+import { createTextBox } from './text-box.js';
 import { GROUPS, TOOLS } from './tools/index.js';
-import { count } from './tools/text.js';
 
 const $ = id => document.getElementById(id);
-const input = $('input');
-const output = $('output');
 const searchBox = $('search');
 const logo = createLogo($('logo'), { onTurn: () => pipe.toggle() });
 const pipe = createPipe($('pipe'), { onPause: logo.setPaused });
 const compare = createCompare($('compare'), () => update());
+const input = createTextBox($('input'), $('input-info'), () => update());
+const output = createTextBox($('output'), $('output-info'));
 let steps = stepsFromHash(location.hash);
 
 // Not a step, because it needs two texts, but people look for it among the tools.
@@ -160,52 +162,66 @@ function drawNotices(notices) {
 
 // Result
 
-const countText = text => [
-  count([...text].length, 'char'),
-  count(text.split(/\s+/).filter(Boolean).length, 'word'),
-  count(text.split('\n').length, 'line'),
-].join(', ');
+const PATIENCE = 300; // milliseconds before the page says that it is working
 
 let latestUpdate = 0;
+let waiting;
 
-async function update() {
+const describeSize = ({ chars, words, lines }) => [[chars, 'char'], [words, 'word'], [lines, 'line']]
+  .map(([number, word]) => `${number.toLocaleString('en')} ${number === 1 ? word : `${word}s`}`).join(', ');
+
+// With a large text, it waits until the typing in the settings stops.
+function update() {
+  clearTimeout(waiting);
+  if (input.isLarge) waiting = setTimeout(run, 250);
+  else run();
+}
+
+const EMPTY = { text: '', stages: [''], notices: [], ideas: [] };
+
+async function run() {
   const thisUpdate = ++latestUpdate;
-  // Without text there is nothing to run, so opening a shared link shows no error.
-  const result = input.value ? await runSteps(input.value, steps) : { text: '', stages: [''], notices: [] };
-  const ideas = result.text ? await suggest(result.text) : [];
-  const compared = compare.isOpen ? await prepareCompare(result) : undefined;
+  const names = steps.map(step => step.id);
+  if (!input.text && !compare.isOpen) {
+    stopJob();
+    $('working').hidden = true;
+    show(EMPTY, names);
+    return;
+  }
+  const showStep = i => { $('working-on').textContent = `Working on step ${i + 1} of ${names.length}, ${names[i]}`; };
+  $('working-on').textContent = 'Working';
+  const slow = setTimeout(() => { $('working').hidden = false; }, PATIENCE);
+  let result;
+  try {
+    result = await startJob({ text: input.text, steps, comparing: compare.isOpen ? compare.options : undefined }, showStep);
+  } catch (error) {
+    result = { ...EMPTY, text: undefined, message: error.message };
+  }
+  clearTimeout(slow);
   if (thisUpdate !== latestUpdate) return; // a newer edit is already being worked on
+  $('working').hidden = true;
+  show(result ?? { ...EMPTY, text: undefined, message: 'Stopped. Change something to start again.' }, names);
+}
 
+function show(result, names) {
+  output.set(result.text ?? '');
+  // Large texts get no moving letters, so the browser has its hands free.
+  const still = input.isLarge || output.isLarge;
   [...$('steps').children].forEach((item, i) => item.classList.toggle('failed', i === result.failed));
-  logo.show(input.value, result.text ?? '');
+  logo.show(input.text.slice(0, 400), result.stages.at(-1), still);
   drawNotices(result.notices);
-  pipe.show({ stages: result.stages, steps: steps.map(step => step.id), failed: result.failed });
-  if (compared) compare.show(compared);
-  output.value = result.text ?? '';
+  pipe.show({ stages: result.stages, steps: names, failed: result.failed, still });
+  if (result.compared) compare.show(result.compared);
   $('error').textContent = result.message ?? '';
-  $('count').textContent = output.value && countText(output.value);
-  $('copy').disabled = $('reuse').disabled = !output.value;
+  $('count').textContent = result.size ? describeSize(result.size) : '';
+  $('copy').disabled = $('download').disabled = $('reuse').disabled = !output.text;
   $('suggestions').replaceChildren(
-    ...(ideas.length ? ['try '] : []),
-    ...ideas.map(tool => makeButton(tool.id, () => addStep(tool.id))),
+    ...(result.ideas.length ? ['try '] : []),
+    ...result.ideas.map(id => makeButton(id, () => addStep(id))),
   );
 }
 
 // Compare
-
-async function prepareCompare(result) {
-  if (result.text === undefined) return { problem: 'Fix the failed step first.' };
-  if (!input.value) return { problem: 'Put the first text in the Text box above.' };
-  if (!compare.other) {
-    return steps.length
-      ? { left: { name: 'Text', text: input.value }, right: { name: 'Result', text: result.text } }
-      : { problem: 'Paste the second text below.' };
-  }
-  const second = await runSteps(compare.other, steps);
-  if (second.text === undefined) return { problem: `The second text fails at a step. ${second.message}` };
-  const after = steps.length ? ', after your steps' : '';
-  return { left: { name: `First text${after}`, text: result.text }, right: { name: `Second text${after}`, text: second.text } };
-}
 
 function openCompare(isOpen) {
   $('open-compare').setAttribute('aria-expanded', isOpen);
@@ -281,27 +297,40 @@ function onSearchKey(event) {
 }
 
 // Dragging the corner of one box resizes the other one too.
+const boxes = [$('input'), $('output')];
 let boxHeight = '';
 const matchHeight = new ResizeObserver(() => {
-  const dragged = [input, output].find(box => box.style.height && box.style.height !== boxHeight);
+  const dragged = boxes.find(box => box.style.height && box.style.height !== boxHeight);
   if (!dragged) return;
   boxHeight = dragged.style.height;
-  input.style.height = output.style.height = boxHeight;
+  for (const box of boxes) box.style.height = boxHeight;
 });
-matchHeight.observe(input);
-matchHeight.observe(output);
+for (const box of boxes) matchHeight.observe(box);
+
+// Files
+
+async function openFile(file, box = input) {
+  if (!file) return;
+  try {
+    box.set(await readFile(file), file.name);
+    tell(`${file.name} is open. It stays on your device.`);
+    update();
+  } catch (error) {
+    tell(error.message, undefined, undefined, 10_000);
+  }
+}
 
 // Short messages at the bottom, with a button when there is something to undo
 
 let hideStatus;
 
-function tell(message, label, action) {
+function tell(message, label, action, time = action ? 8000 : 2500) {
   const [text, ...rest] = $('status').children;
   text.textContent = message;
   rest.forEach(button => button.remove());
   if (action) $('status').append(makeButton(label, action));
   clearTimeout(hideStatus);
-  if (message) hideStatus = setTimeout(() => tell(''), action ? 8000 : 2500);
+  if (message) hideStatus = setTimeout(() => tell(''), time);
 }
 
 async function copy(text, done) {
@@ -309,11 +338,10 @@ async function copy(text, done) {
     await navigator.clipboard.writeText(text);
     tell(done);
   } catch {
-    tell('Your browser did not allow copying.');
+    tell('Your browser did not allow copying. For a large text, use Download.', undefined, undefined, 5000);
   }
 }
 
-input.addEventListener('input', update);
 searchBox.addEventListener('input', drawList);
 searchBox.addEventListener('keydown', onSearchKey);
 $('open-compare').addEventListener('click', () => openCompare(!compare.isOpen));
@@ -328,13 +356,26 @@ $('save-cancel').addEventListener('click', () => {
 });
 $('save-name').addEventListener('input', labelSaveForm);
 $('save-form').addEventListener('submit', onSave);
+$('download').addEventListener('click', () => saveFile(output.text, nameForResult(input.name, steps.map(step => step.id))));
+$('input').addEventListener('focus', warmUp, { once: true });
+$('stop').addEventListener('click', stopJob);
+$('open').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', () => {
+  openFile($('file').files[0]);
+  $('file').value = ''; // so that the same file can be opened again
+});
+const boxAt = target => target?.closest?.('#compare') ? compare.other : input;
+acceptDrops((file, target) => openFile(file, boxAt(target)), target => {
+  $('input').classList.toggle('dropping', Boolean(target) && boxAt(target) === input);
+  $('other').classList.toggle('dropping', Boolean(target) && boxAt(target) === compare.other);
+});
 $('clear').addEventListener('click', () => setSteps([]));
 $('link').addEventListener('click', () => copy(new URL(stepsToHash(steps), location.href).href, 'Link copied. It holds the steps and their settings, not your text.'));
-$('copy').addEventListener('click', () => copy(output.value, 'Result copied.'));
+$('copy').addEventListener('click', () => copy(output.text, 'Result copied.'));
 $('reuse').addEventListener('click', () => {
-  input.value = output.value;
+  input.set(output.text);
   setSteps([]);
-  input.focus();
+  $('input').focus();
 });
 addEventListener('hashchange', () => {
   if (location.hash === '#privacy') return;

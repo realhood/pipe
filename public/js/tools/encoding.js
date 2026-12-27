@@ -2,13 +2,26 @@ import { fromBase64, toBase64 } from './base64.js';
 import { parseJson } from './json.js';
 import { fromBytes, quote, toBytes } from './text.js';
 
-const toRadix = (radix, width) => text => Array.from(toBytes(text), b => b.toString(radix).padStart(width, '0')).join(' ');
+// Works in blocks, because a list with every byte of a large file does not fit in memory.
+const BLOCK = 0x8000;
+
+function toRadix(radix, width) {
+  const written = Array.from({ length: 256 }, (_, byte) => byte.toString(radix).padStart(width, '0'));
+  return text => {
+    const bytes = toBytes(text), blocks = [];
+    for (let i = 0; i < bytes.length; i += BLOCK) blocks.push(Array.from(bytes.subarray(i, i + BLOCK), byte => written[byte]).join(' '));
+    return blocks.join(' ');
+  };
+}
+
 const fromRadix = (radix, wrong, width, digits, separators) => text => {
   const clean = text.replace(separators, '');
   const [found] = clean.match(wrong) ?? [];
   if (found) throw new Error(`${quote(found)} does not belong here. This takes only ${digits}.`);
   if (clean.length % width) throw new Error(`Each byte needs ${width} digits, but there are ${clean.length} digits in total. Something is missing.`);
-  return fromBytes((clean.match(new RegExp(`.{${width}}`, 'g')) ?? []).map(byte => parseInt(byte, radix)));
+  const bytes = new Uint8Array(clean.length / width);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(clean.substr(i * width, width), radix);
+  return fromBytes(bytes);
 };
 
 function decodeJwt(text) {
@@ -47,9 +60,15 @@ function urlDecode(text) {
 }
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-// Only the entity itself reaches the parser, never the visitor's markup. The x keeps leading spaces.
-const unescapeHtml = text => text.replace(/&(#\d+|#x[\da-f]+|[a-z][a-z\d]*);/gi, entity =>
-  new DOMParser().parseFromString('x' + entity, 'text/html').body.textContent.slice(1));
+async function unescapeHtml(text) {
+  const { NAMED, REPLACED } = await import('../vendor/entities.js'); // 30 KB, so only when needed
+  return text.replace(/&(?:#(\d+)|#x([\da-f]+)|([a-z][a-z\d]*));/gi, (whole, decimal, hex, name) => {
+    if (name) return Object.hasOwn(NAMED, name) ? NAMED[name] : whole;
+    const code = decimal ? Number(decimal) : parseInt(hex, 16);
+    if (Object.hasOwn(REPLACED, code)) return REPLACED[code];
+    return code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? '\ufffd' : String.fromCodePoint(code);
+  });
+}
 
 const rot13 = text => text.replace(/[a-z]/gi, c =>
   String.fromCharCode(c.charCodeAt(0) + (c.toLowerCase() < 'n' ? 13 : -13)));

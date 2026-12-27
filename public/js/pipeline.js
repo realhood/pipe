@@ -10,27 +10,41 @@ function noticeFor(tool, before, after, reported) {
 }
 
 // Runs the steps in order. On a failure it returns { failed, message } instead of { text }.
-// `stages` holds the starting text and the output of each step that worked, `notices` what to know about them.
-export async function runSteps(text, steps) {
-  const stages = [text];
+// `stages` holds the beginning of the text before the first step and after each one that worked, for the
+// picture of the pipe. `notices` holds what to know about the steps.
+const beginning = text => text.slice(0, 400);
+
+export async function runSteps(text, steps, onStep) {
+  const stages = [beginning(text)];
   const notices = [];
   for (const [i, { id, values }] of steps.entries()) {
     const tool = TOOLS.get(id);
+    const before = text;
+    onStep?.(i);
     try {
       const result = await tool.run(text, values);
       text = result.text ?? result;
-      const notice = noticeFor(tool, stages.at(-1), text, result.tell);
+      const notice = noticeFor(tool, before, text, result.tell);
       if (notice) notices.push({ step: i, ...notice });
-      stages.push(text);
+      stages.push(beginning(text));
     } catch (error) {
-      return { failed: i, message: `${id}: ${error.message}`, stages, notices };
+      // Browsers cannot hold a text above about 500 million characters.
+      const isTooLarge = error instanceof RangeError && /string length|too long|allocation|array length/i.test(error.message);
+      return { failed: i, message: `${id}: ${isTooLarge ? 'The result is too large for a browser. Split the file into smaller parts first.' : error.message}`, stages, notices };
     }
   }
   return { text, stages, notices };
 }
 
+const LARGE = 200_000; // characters
+
 // Suggests only tools that work on this text and change it.
 export async function suggest(text) {
+  // Trying tools on a large text takes long, so there the start and the end have to be enough.
+  if (text.length > LARGE) {
+    const sample = text.slice(0, 20_000) + text.slice(-20_000);
+    return [...TOOLS.values()].filter(tool => tool.looks?.test(sample));
+  }
   const candidates = [...TOOLS.values()].filter(tool => tool.looks?.test(text));
   const results = await Promise.all(candidates.map(tool => runSteps(text, [createStep(tool.id)])));
   return candidates.filter((_, i) => results[i].text !== undefined && results[i].text !== text);

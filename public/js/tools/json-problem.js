@@ -9,7 +9,7 @@ const SPACE = /[ \t\r\n]*/y;
 const STRING = /"[^"\\\x00-\x1f]*(?:\\(?:["\\/bfnrt]|u[\da-fA-F]{4})[^"\\\x00-\x1f]*)*"/y;
 const WORD = /[^\s,:{}[\]"]+/y;
 const LITERAL = /^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)$/;
-const MAX_DEPTH = 500;
+const MAX_DEPTH = 2000;
 
 class Problem extends Error {
   constructor(message, at) {
@@ -29,7 +29,9 @@ function wordProblem(word) {
   return `${quote(word)} needs double quotes around it.`;
 }
 
-export function inspectJson(text) {
+// With `write`, it also passes on every piece it reads: names, values, and the signs { } [ ] , :
+// This way a tool can rewrite JSON of any size without building it in memory.
+export function inspectJson(text, write = () => {}) {
   const repeated = new Set();
   let i = 0;
 
@@ -59,14 +61,16 @@ export function inspectJson(text) {
     const start = i;
     i++;
     match(SPACE);
-    if (text[i] === close) { i++; return; }
+    if (text[i] === close) { i++; write(text[start] + close); return; }
+    write(text[start]);
     for (;;) {
       item();
       match(SPACE);
-      if (text[i] === close) { i++; return; }
+      if (text[i] === close) { i++; write(close); return; }
       if (i >= text.length) fail(`This ${text[start]} is never closed. The JSON may be cut off.`, start);
       if (text[i] !== ',') fail(/[}\]]/.test(text[i]) ? `This should be ${close}, to match the ${text[start]} before it.` : 'A comma is missing before this.');
       const comma = i;
+      write(',');
       i++;
       match(SPACE);
       if (text[i] === close) fail(`Remove this comma. Nothing comes after it before the ${close}.`, comma);
@@ -77,7 +81,7 @@ export function inspectJson(text) {
     match(SPACE);
     if (depth > MAX_DEPTH) fail('This is nested too deeply to check.');
     if (i >= text.length) fail('The JSON stops here, but a value is missing.');
-    if (text[i] === '"') string();
+    if (text[i] === '"') write(string());
     else if (text[i] === '[') group(']', () => value(depth + 1));
     else if (text[i] === '{') {
       const names = new Set();
@@ -94,6 +98,8 @@ export function inspectJson(text) {
         match(SPACE);
         if (text[i] !== ':') fail(`A colon (:) is missing after ${quote(name)}.`);
         i++;
+        write(name);
+        write(':');
         value(depth + 1);
       });
     } else {
@@ -101,6 +107,7 @@ export function inspectJson(text) {
       const word = match(WORD);
       if (!word) fail(`A value should come here, not ${text[i]}`);
       if (!LITERAL.test(word)) fail(wordProblem(word), at);
+      write(word);
     }
   }
 
@@ -125,7 +132,24 @@ export function inspectJson(text) {
 }
 
 // For tools that read JSON: repeated names lose data, so the page says so.
-export function tellRepeated(text) {
-  const { repeated } = inspectJson(text);
-  return repeated.length ? `${repeated.slice(0, 3).join(', ')} appears more than once in the same object. Only the last one is kept.` : '';
+const describeRepeated = (repeated, result) => repeated.length ? `${repeated.slice(0, 3).join(', ')} appears more than once in the same object. ${result}` : '';
+
+export const tellRepeated = text => describeRepeated(inspectJson(text).repeated, 'Only the last one is kept.');
+
+// Changes only the spaces between the pieces. Everything else stays exactly as it was written.
+export function respaceJson(text, indent) {
+  const blocks = [];
+  let block = '', depth = 0;
+  const line = () => indent ? `\n${indent.repeat(depth)}` : '';
+  const { problem, repeated } = inspectJson(text.replace(/^\ufeff/, ''), piece => {
+    if (piece === '{' || piece === '[') { depth++; block += piece + line(); }
+    else if (piece === '}' || piece === ']') { depth--; block += line() + piece; }
+    else if (piece === ',') block += piece + line();
+    else if (piece === ':') block += indent ? ': ' : ':';
+    else block += piece;
+    if (block.length > 65_536) { blocks.push(block); block = ''; }
+  });
+  if (problem) throw new Error(problem);
+  blocks.push(block);
+  return { text: blocks.join(''), tell: describeRepeated(repeated, 'Most programs use only the last one.') || undefined };
 }

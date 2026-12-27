@@ -136,7 +136,7 @@ async function formatYaml(text) {
   return trimEnd(show(documents.map(document => document.toString({ lineWidth: 0 })).join('')));
 }
 
-const looksLikeYaml = /^(?:---[ \t]*\r?\n)?(?:#[^\n]*\n|\s*\n)*[\w.-]+:(?:[ \t][^\n]*)?\r?\n[ \t]*(?:- |[\w.-]+:(?:\s|$))/;
+const looksLikeYaml = /^(?:---[ \t]*\r?\n)?(?:[ \t]*(?:#[^\n]*)?\r?\n)*[\w.-]+:(?:[ \t][^\n]*)?\r?\n[ \t]*(?:- |[\w.-]+:(?:\s|$))/;
 
 export default [
   { id: 'yaml-to-json', about: 'YAML to JSON', run: yamlToJson, looks: looksLikeYaml },

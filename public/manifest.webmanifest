@@ -1,7 +1,7 @@
 {
   "name": "Pipe",
   "short_name": "Pipe",
-  "description": "Text tools you can join. Your text never leaves your device.",
+  "description": "Text tools you can join, also for files of hundreds of megabytes. Your text never leaves your device.",
   "id": "/",
   "start_url": "/",
   "display": "standalone",

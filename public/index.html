@@ -6,7 +6,7 @@
 <!-- The browser may load only this site's own files, and scripts may not contact any server at all. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Pipe: 96 text tools you can join, aleyas.in</title>
-<meta name="description" content="Encode, decode, convert and clean text in your browser. Join tools with pipes, share the steps as a link, and work with Persian text and dates.">
+<meta name="description" content="Encode, decode, convert and clean text in your browser. Join tools with pipes, share the steps as a link, and open files of up to 500 MB. Nothing is uploaded.">
 <meta name="theme-color" content="#0b0d12">
 <link rel="canonical" href="https://pipe.aleyas.in/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -59,7 +59,7 @@
         </g>
       </svg>
     </h1>
-    <p>96 text tools you can join. Put text in one end, pick your steps, and share them as a link. Your text never leaves this page.</p>
+    <p>96 text tools you can join. Put text in one end, pick your steps, and share them as a link. Files of 200 MB work too. Your text never leaves this page.</p>
   </section>
 
   <section class="command" aria-label="Steps">
@@ -81,21 +81,25 @@
   </section>
 
   <section class="pane from">
-    <div class="bar"><label for="input">Text</label> <span id="suggestions"></span> <button id="open-compare" type="button" aria-expanded="false" aria-controls="compare">Compare</button></div>
-    <textarea id="input" dir="auto" spellcheck="false" autocomplete="off" placeholder="Paste something here"></textarea>
+    <div class="bar"><label for="input">Text</label> <span id="suggestions"></span> <button id="open" type="button">Open file</button> <input id="file" type="file" hidden> <button id="open-compare" type="button" aria-expanded="false" aria-controls="compare">Compare</button></div>
+    <textarea id="input" dir="auto" spellcheck="false" autocomplete="off" placeholder="Paste something here, or drop a file"></textarea>
+    <p class="info" id="input-info" hidden></p>
   </section>
 
   <button id="pipe" type="button"><svg aria-hidden="true"></svg></button>
 
   <section class="pane to">
-    <div class="bar"><label for="output">Result</label> <span id="count"></span> <button id="copy" class="primary" type="button">Copy</button> <button id="reuse" type="button">Use as text</button></div>
+    <div class="bar"><label for="output">Result</label> <span id="count"></span> <button id="copy" class="primary" type="button">Copy</button> <button id="download" type="button">Download</button> <button id="reuse" type="button">Use as text</button></div>
     <textarea id="output" dir="auto" readonly spellcheck="false"></textarea>
     <p id="error" role="alert"></p>
+    <p id="output-info" class="info" hidden></p>
+    <p id="working" role="status" hidden><span id="working-on">Working</span> <button id="stop" type="button">Stop</button></p>
   </section>
 
   <section id="compare" aria-label="Compare two texts" hidden>
     <div class="bar"><label for="other">Compare with</label> <button id="close-compare" type="button">Close</button></div>
     <textarea id="other" name="other" dir="auto" spellcheck="false" autocomplete="off" placeholder="Paste the second text. It goes through the same steps. Leave this empty to see what your steps changed."></textarea>
+    <p class="info" hidden></p>
     <div class="options">
       <label><input name="ignoreCase" type="checkbox"> Ignore capitals</label>
       <label><input name="ignoreSpaces" type="checkbox"> Ignore spaces</label>

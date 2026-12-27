@@ -63,19 +63,29 @@ function tellZone(text) {
 const isPersianYear = year => year >= 1200 && year < 1500;
 const isoDate = (y, m, d) => [String(y).padStart(4, '0'), String(m).padStart(2, '0'), String(d).padStart(2, '0')].join('-');
 const persianCalendar = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+// Remembered, because the calendar is slow and large files repeat the same days.
+const persianDates = new Map();
+
 function persianDate(time) {
-  const part = Object.fromEntries(persianCalendar.formatToParts(time).map(p => [p.type, p.value]));
-  return isoDate(part.year, part.month, part.day);
+  if (!persianDates.has(time)) {
+    const part = Object.fromEntries(persianCalendar.formatToParts(time).map(p => [p.type, p.value]));
+    persianDates.set(time, isoDate(part.year, part.month, part.day));
+  }
+  return persianDates.get(time);
 }
 
 const DAY = 86400000;
 const eachDate = (convert, wrongYear, advice) => text => {
   let found = false;
+  const converted = new Map(); // large files repeat the same dates
   const result = text.replace(/(?<![\d۰-۹])([\d۰-۹]{4})([-/])([\d۰-۹]{1,2})\2([\d۰-۹]{1,2})(?![\d۰-۹])/g, (whole, y, _, m, d) => {
     found = true;
+    const known = converted.get(whole);
+    if (known) return known;
     if (wrongYear(Number(latinDigits(y)))) throw new Error(`${whole} ${advice}`);
     const date = convert(...[y, m, d].map(n => +latinDigits(n)));
     if (!date) throw new Error(`${whole} does not exist in this calendar.`);
+    converted.set(whole, date);
     return date;
   });
   if (!found) throw new Error(YEAR_LAST.test(latinDigits(text)) ? YEAR_FIRST : 'There is no date in this text. Write dates as year-month-day.');
@@ -86,11 +96,25 @@ const gregorianToPersian = eachDate((y, m, d) => {
   return new Date(time).toISOString().startsWith(isoDate(y, m, d)) && persianDate(time);
 }, isPersianYear, 'looks like a Persian date already. Use persian-to-gregorian.');
 
+// Looking a month up is slow, and large files repeat the same months.
+const monthStarts = new Map();
+
+function startOfPersianMonth(y, m) {
+  const month = isoDate(y, m, 1);
+  if (!monthStarts.has(month)) {
+    // Months have 29 to 31 days, so the first day is within two weeks of this estimate.
+    const near = Date.UTC(y + 621, 2, 21) + Math.round((m - 1) * 30.5) * DAY;
+    let found;
+    for (let time = near - 14 * DAY; time <= near + 14 * DAY && found === undefined; time += DAY) if (persianDate(time) === month) found = time;
+    monthStarts.set(month, found);
+  }
+  return monthStarts.get(month);
+}
+
 const persianToGregorian = eachDate((y, m, d) => {
-  // Persian months have at most 31 days, so the day is within two weeks of this estimate.
-  const near = Date.UTC(y + 621, 2, 21) + ((m - 1) * 30.5 + d - 1) * DAY;
-  for (let time = near - 14 * DAY; time <= near + 14 * DAY; time += DAY)
-    if (persianDate(time) === isoDate(y, m, d)) return new Date(time).toISOString().slice(0, 10);
+  const first = startOfPersianMonth(y, m);
+  const time = first + (d - 1) * DAY;
+  if (first !== undefined && d >= 1 && persianDate(time) === isoDate(y, m, d)) return new Date(time).toISOString().slice(0, 10);
 }, year => year >= 1700, 'looks like a Gregorian date already. Use gregorian-to-persian.');
 
 export default [

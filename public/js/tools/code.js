@@ -29,6 +29,6 @@ export default [
   { id: 'curl-to-fetch', about: 'curl command to JavaScript', run: curlToFetch, looks: /^\s*(\$\s+)?curl\s/ },
   { id: 'lines-to-sql-list', about: "One value per line to ('a', 'b') for SQL", run: linesToSqlList, tell: tellSqlList },
   { id: 'strip-colors', about: 'Remove color codes from a copied terminal log', run: text => text.replace(TERMINAL_CODES, ''), looks: /\x1b\[|\\(x1b|u001b|033)\[/i },
-  { id: 'explain-cron', about: 'Say in words when a cron job runs', run: eachLine(explainCron), looks: /^\s*(?=.*\*)([\d*\/,-]+\s+){4}[\w*\/,-]+\s*$/ },
+  { id: 'explain-cron', about: 'Say in words when a cron job runs', run: eachLine(explainCron), looks: /^[ \t]{0,20}(?=[^\n]{0,200}\*)(?:[\d*\/,-]{1,60}[ \t]{1,20}){4}[\w*\/,-]{1,60}\s*$/ },
   { id: 'convert-color', about: 'Color to hex, RGB, HSL and OKLCH', run: eachLine(convertColor), looks: /^\s*(#[\da-f]{6}|(rgb|hsl|oklch)a?\([^()]*\))\s*$/i },
 ];

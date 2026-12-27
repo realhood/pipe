@@ -1,5 +1,5 @@
 import { formatCsv } from './csv.js';
-import { inspectJson, tellRepeated } from './json-problem.js';
+import { inspectJson, respaceJson, tellRepeated } from './json-problem.js';
 import { isObject, parseJson } from './json.js';
 
 function sortKeys(value) {
@@ -38,8 +38,8 @@ function jsonToCsv(text) {
 }
 
 export default [
-  { id: 'json-format', about: 'Indent JSON so it is easy to read', run: text => JSON.stringify(parseJson(text), null, 2), tell: tellRepeated, looks: /^\s*[[{][^]*[\]}]\s*$/ },
-  { id: 'json-minify', about: 'Remove the spaces from JSON', run: text => JSON.stringify(parseJson(text)), tell: tellRepeated },
+  { id: 'json-format', about: 'Indent JSON so it is easy to read', run: text => respaceJson(text, '  '), looks: /^\s*[[{][^]*[\]}]\s*$/ },
+  { id: 'json-minify', about: 'Remove the spaces from JSON', run: text => respaceJson(text, '') },
   { id: 'json-sort-keys', about: 'Sort the keys of JSON, so two files are easy to compare', run: text => JSON.stringify(sortKeys(parseJson(text)), null, 2), tell: tellRepeated },
   { id: 'json-to-lines', about: 'JSON list to JSON Lines, one item per line', run: jsonToLines, tell: tellRepeated },
   { id: 'lines-to-json', about: 'JSON Lines to a JSON list', run: linesToJson },

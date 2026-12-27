@@ -128,7 +128,7 @@ export function createPipe(button, { onPause }) {
   function run() {
     cancelAnimationFrame(frame);
     lastTime = undefined;
-    const moving = !paused && flow.failed === undefined && drops.length > 0;
+    const moving = !paused && !flow.still && flow.failed === undefined && drops.length > 0;
     if (moving) frame = requestAnimationFrame(tick);
   }
 
@@ -150,7 +150,8 @@ export function createPipe(button, { onPause }) {
 
   return {
     toggle,
-    // `stages` holds the text before the first step and after each step that worked.
+    // `stages` holds the beginning of the text before the first step and after each step that worked.
+    // With `still`, for large texts, nothing moves.
     show(next) {
       flow = next;
       characters = flow.stages.map(text => {

@@ -28,5 +28,5 @@ export default [
   { id: 'straight-quotes', about: 'Curly quotes to plain ones', run: straightQuotes },
   { id: 'remove-accents', about: 'Café to Cafe', run: removeAccents },
   { id: 'slugify', about: 'Turn a title into the end of a link, like my-first-post', run: slugify },
-  { id: 'subtitles-to-text', about: 'SRT or VTT subtitles to plain text', run: subtitlesToText, looks: /^\s*(\d+:)?\d{1,2}:\d{2}[.,]\d{1,3}\s*-->/m },
+  { id: 'subtitles-to-text', about: 'SRT or VTT subtitles to plain text', run: subtitlesToText, looks: /^[ \t]*(\d+:)?\d{1,2}:\d{2}[.,]\d{1,3}\s*-->/m },
 ];

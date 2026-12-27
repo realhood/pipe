@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TOOLS } from '../public/js/tools/index.js';
 
-const run = (id, text) => TOOLS.get(id).run(text);
+const run = (id, text) => { const result = TOOLS.get(id).run(text); return result.text ?? result; };
 const minified = (id, text) => run('json-minify', run(id, text));
 
 // Keys are joined from pieces so that no scanner mistakes this file for a real leak.

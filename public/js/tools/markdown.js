@@ -54,10 +54,10 @@ const inlineToText = line => line.split(/(`+)(.+?)\1(?!`)/).map((piece, i) => {
 
 function lineToText(line) {
   if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) return []; // a horizontal rule
-  if (/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(line)) return []; // the line under a table header
+  if (/^\s*(?:\|\s*)?:?-+:?\s*(?:\|\s*:?-+:?\s*)+(?:\|\s*)?$/.test(line)) return []; // the line under a table header
   const plain = line
     .replace(/^(\s{0,3}>\s?)+/, '')
-    .replace(/^\s{0,3}#{1,6}\s+(.*?)(\s+#+)?\s*$/, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+(\S.*)$/, (_, title) => title.trimEnd().replace(/\s{1,20}#+$/, '').trimEnd())
     .replace(/^(\s*)[*+-]\s+(?:\[[ xX]\]\s+)?/, '$1- ');
   const [, row] = plain.match(/^\s*\|(.*)\|\s*$/) ?? [];
   return [inlineToText(row ? row.split(/(?<!\\)\|/).map(cell => cell.trim()).join('\t') : plain)];

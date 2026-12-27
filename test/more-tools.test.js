@@ -5,7 +5,7 @@ import { crc32 } from 'node:zlib';
 import { TOOLS } from '../public/js/tools/index.js';
 import { md5 } from '../public/js/tools/md5.js';
 
-const run = (id, text) => TOOLS.get(id).run(text);
+const run = (id, text) => { const result = TOOLS.get(id).run(text); return result.text ?? result; };
 const fails = (id, text) => assert.throws(() => run(id, text), Error, `${id} should reject ${text}`);
 
 test('MD5 and CRC32 match Node for every length around the block size', () => {
